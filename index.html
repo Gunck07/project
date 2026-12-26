@@ -1,0 +1,2940 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#F4F2EC">
+<meta name="description" content="开铺参谋：给餐饮开店人的选址与算账工具。4 步选址评估、开铺指数、保本算账、铺子对比和避坑清单，零依赖双击即用。">
+<title>开铺参谋 · 餐饮选址与算账工具</title>
+<style>
+/* ============ 设计变量 ============ */
+:root{
+  --bg:#F4F2EC; --panel:#FFFFFF; --panel2:#FAF8F4;
+  --ink:#1D1C19; --sub:#5E5A51; --mute:#8E897E;
+  --line:#E7E2D8; --line2:#D4CEC0;
+  --brand:#1E6B56; --brand2:#175544; --brand-tint:#E9F2EE; --brand-line:#BFD9CE;
+  --ok:#1E8A5B; --ok-bg:#E8F3ED; --ok-line:#BFDCCB;
+  --warn:#A8750F; --warn-bg:#FAF3E1; --warn-line:#E8D7B0;
+  --orange:#BF5F1C; --orange-bg:#FBEEE3; --orange-line:#EBCBAB;
+  --danger:#BF4337; --danger-bg:#FBECEA; --danger-line:#EAC3BD;
+  --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"PingFang SC","Microsoft YaHei",monospace;
+  --radius:16px; --radius-sm:10px;
+  --shadow:0 1px 2px rgba(29,28,25,.04), 0 12px 32px -20px rgba(29,28,25,.22);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.65;font-size:15px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4,p,ul,ol{margin:0}
+ul{padding:0}
+[hidden]{display:none!important}
+::selection{background:rgba(30,107,86,.18)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:6px}
+.svg-defs{position:absolute;width:0;height:0;overflow:hidden}
+svg.ic{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tone-green{color:var(--ok)}.tone-yellow{color:var(--warn)}.tone-orange{color:var(--orange)}.tone-red{color:var(--danger)}.tone-brand{color:var(--brand)}
+.bg-green{background:var(--ok-bg);border:1px solid var(--ok-line);color:var(--ok)}
+.bg-yellow{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn)}
+.bg-orange{background:var(--orange-bg);border:1px solid var(--orange-line);color:var(--orange)}
+.bg-red{background:var(--danger-bg);border:1px solid var(--danger-line);color:var(--danger)}
+
+/* ============ 布局外壳 ============ */
+.app{display:flex;min-height:100vh}
+.sidebar{width:228px;flex:0 0 228px;position:sticky;top:0;height:100vh;padding:22px 14px 18px;display:flex;flex-direction:column;gap:22px;z-index:30;border-right:1px solid var(--line);background:var(--panel)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;padding:2px 6px}
+.brand-mark{width:34px;height:34px;flex:0 0 auto;display:block}
+.brand-text{min-width:0}
+.brand-text b{display:block;font-size:17px;font-weight:700;letter-spacing:.5px;line-height:1.25}
+.brand-text small{display:block;font-size:10.5px;letter-spacing:.4px;color:var(--mute);white-space:nowrap;margin-top:1px}
+.side-nav{display:flex;flex-direction:column;gap:3px}
+.side-nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--sub);font-size:14px;font-weight:500;transition:background .15s,color .15s;position:relative}
+.side-nav a:hover{color:var(--ink);background:var(--bg)}
+.side-nav a.active{color:var(--brand);background:var(--brand-tint);font-weight:600}
+.nav-badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:99px;display:inline-grid;place-items:center;font-size:11px;font-weight:600;background:var(--line);color:var(--sub);font-variant-numeric:tabular-nums}
+.side-nav a.active .nav-badge{background:var(--brand);color:#fff}
+.side-foot{margin-top:auto;padding:14px 8px 2px;border-top:1px solid var(--line);font-size:11.5px;color:var(--mute);line-height:1.8}
+.topbar{display:none}
+.tabbar{display:none}
+.main{flex:1;min-width:0;width:100%;max-width:1140px;margin:0 auto;padding:34px 42px 64px}
+.view{display:none}
+.view.active{display:block;animation:fadeUp .28s ease both}
+.site-foot{padding:36px 6px 6px;text-align:center;font-size:11.5px;color:var(--mute);line-height:1.95}
+.site-foot b{color:var(--sub);font-weight:600}
+
+/* ============ 通用组件 ============ */
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--brand)}
+.page-title{font-size:clamp(24px,2.6vw,30px);font-weight:700;line-height:1.25;margin:6px 0 8px;letter-spacing:-.2px}
+.page-sub{margin:0;font-size:14px;color:var(--sub);max-width:660px;line-height:1.75}
+.accent{color:var(--brand)}
+.muted{color:var(--mute);font-weight:400}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+.section-head h2{font-size:19px;font-weight:700;line-height:1.4;letter-spacing:-.1px}
+.section-head p{margin-top:5px;font-size:13px;color:var(--sub);line-height:1.7}
+.section-head.mt{margin-top:36px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid var(--line);background:var(--panel2);color:var(--sub);white-space:nowrap;line-height:1.5}
+.pill-green{color:var(--ok);border-color:var(--ok-line);background:var(--ok-bg)}
+.pill-amber{color:var(--warn);border-color:var(--warn-line);background:var(--warn-bg)}
+.pill-pink{color:var(--danger);border-color:var(--danger-line);background:var(--danger-bg)}
+.pill-cyan{color:var(--brand);border-color:var(--brand-line);background:var(--brand-tint)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 18px;border-radius:var(--radius-sm);border:1px solid transparent;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s,color .15s,transform .15s,box-shadow .15s;white-space:nowrap;background:none;line-height:1.4}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.btn-primary{background:var(--brand);color:#fff;box-shadow:0 6px 16px -8px rgba(30,107,86,.55)}
+.btn-primary:hover{background:var(--brand2);transform:translateY(-1px)}
+.btn-ghost{background:var(--panel);border-color:var(--line2);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--brand);color:var(--brand);background:var(--panel)}
+.btn-danger{background:var(--panel);border-color:var(--danger-line);color:var(--danger)}
+.btn-danger:hover{background:var(--danger-bg)}
+.btn-sm{padding:7px 12px;font-size:12.5px;border-radius:8px;gap:6px}
+.btn-sm svg.ic{width:15px;height:15px}
+.btn-block{width:100%}
+.link-btn{background:none;border:none;padding:0;color:var(--brand);font-weight:600;cursor:pointer;border-bottom:1px solid var(--brand-line);font-size:inherit;text-align:left}
+.link-btn:hover{color:var(--brand2);border-color:var(--brand2)}
+
+/* ============ 首页 ============ */
+.hero{display:grid;grid-template-columns:1.06fr .94fr;gap:44px;align-items:center;padding-top:8px}
+.hero-copy h1{font-size:clamp(32px,4vw,48px);line-height:1.18;font-weight:700;letter-spacing:-1px;margin:14px 0 16px}
+.hero-copy .lead{font-size:15.5px;color:var(--sub);max-width:540px;margin-bottom:26px;line-height:1.9}
+.hero-copy .lead b{font-weight:600}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero-cta .btn{padding:13px 22px;font-size:15px}
+.hero-note{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:12px;color:var(--mute);line-height:1.6}
+.hero-note span{display:inline-flex;align-items:center;gap:5px}
+.hero-note svg{width:13px;height:13px;color:var(--ok);stroke-width:2.2}
+.home-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:30px}
+.hstat{padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel)}
+.hstat .v{font-size:22px;font-weight:700;line-height:1.3;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.hstat .k{font-size:11.5px;color:var(--mute);margin-top:2px;line-height:1.5}
+.home-mine{margin-top:26px;padding:14px 16px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.home-mine-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-size:12.5px;color:var(--sub)}
+.home-mine-head b{font-weight:600;color:var(--ink)}
+.home-mine-head a{color:var(--brand);font-weight:600;white-space:nowrap}
+.home-mine .home-stats{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:0}
+.home-mine .hstat{border:0;background:var(--panel2);padding:9px 11px}
+.hero-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px 22px 18px;box-shadow:0 1px 2px rgba(29,28,25,.04), 0 24px 48px -28px rgba(29,28,25,.28);display:flex;flex-direction:column;gap:16px}
+.hc-head{display:flex;align-items:center;gap:10px;min-width:0}
+.hc-name{font-size:13px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hc-score{display:flex;align-items:center;gap:18px}
+.hc-ring{position:relative;width:84px;height:84px;flex:0 0 auto}
+.hc-ring svg{width:84px;height:84px;display:block}
+.hc-ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.hc-grade{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hc-grade b{font-size:16px;font-weight:700}
+.hc-score p{font-size:12.5px;color:var(--sub);line-height:1.7;margin-top:6px}
+.hc-rows{display:grid;gap:0;border-top:1px solid var(--line)}
+.hc-rows div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.hc-rows span{color:var(--sub)}
+.hc-rows b{font-weight:700;font-variant-numeric:tabular-nums}
+.hc-tip{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.7;font-weight:500;min-height:74px;display:flex;flex-direction:column;justify-content:center;transition:opacity .3s}
+.hc-tip.swap{opacity:0}
+.hc-tip small{display:block;margin-top:4px;font-size:11px;color:var(--mute);font-weight:400}
+.qc-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:center}
+.q-out{padding:18px 18px 15px;border-radius:14px;border:1px solid var(--brand-line);background:var(--brand-tint);display:flex;flex-direction:column;gap:10px;min-height:150px;justify-content:center}
+.q-res{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.q-res .q-k{font-size:13px;color:var(--sub)}
+.q-res .q-v{font-size:26px;font-weight:700;color:var(--brand2);line-height:1.25;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.q-res .q-v small{font-size:12px;font-weight:500;color:var(--sub);letter-spacing:0}
+.q-note{font-size:11.5px;color:var(--sub);line-height:1.7;border-top:1px solid var(--brand-line);padding-top:10px;margin-top:2px}
+.q-empty{font-size:13px;color:var(--sub);text-align:center;padding:14px 8px;line-height:1.8}
+.features{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.feature{display:flex;flex-direction:column;gap:9px;padding:20px 22px;border-radius:16px;border:1px solid var(--line);background:var(--panel);transition:border-color .15s,box-shadow .15s,transform .15s;cursor:pointer;min-height:0}
+.feature:hover{transform:translateY(-2px);border-color:var(--brand-line);box-shadow:var(--shadow)}
+.feature .fi{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--brand-tint);color:var(--brand)}
+.feature h3{font-size:16.5px;font-weight:700;margin-top:2px}
+.feature p{font-size:13.5px;color:var(--sub);line-height:1.8;flex:1}
+.feature .go{font-size:13px;font-weight:600;color:var(--brand);display:inline-flex;align-items:center;gap:5px;margin-top:2px}
+.feature .go svg{width:14px;height:14px}
+
+/* ============ 表单与选项 ============ */
+.opt-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.opt{position:relative;text-align:left;padding:13px 14px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s;display:flex;flex-direction:column;gap:2px;min-height:84px}
+.opt:hover{border-color:var(--line2);background:var(--panel)}
+.opt.on{border-color:var(--brand);background:var(--brand-tint);box-shadow:inset 0 0 0 1px var(--brand)}
+.opt .oi{font-size:19px;line-height:1.25}
+.opt .on-n{font-size:14px;font-weight:600;line-height:1.45}
+.opt .ot{font-size:11.5px;color:var(--sub);line-height:1.5}
+.opt.on .ot{color:var(--brand2)}
+.opt .on-check{position:absolute;right:9px;top:9px;width:15px;height:15px;opacity:0;color:var(--brand)}
+.opt.on .on-check{opacity:1}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-size:13px;font-weight:500;color:var(--sub);transition:all .15s;line-height:1.5}
+.chip:hover{border-color:var(--line2);color:var(--ink);background:var(--panel)}
+.chip.on{border-color:var(--brand);color:#fff;background:var(--brand);font-weight:600}
+.form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.span2{grid-column:span 2}.span3{grid-column:span 3}.span4{grid-column:span 4}
+.field{min-width:0}
+.field label{display:block;font-size:12.5px;color:var(--sub);margin-bottom:6px;font-weight:500;line-height:1.5}
+.field .ctl{position:relative}
+.field input,.field select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;transition:border-color .15s,box-shadow .15s;font-variant-numeric:tabular-nums;line-height:1.45}
+.field input::placeholder{color:#B3ADA1}
+.field select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%238E897E' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-position:calc(100% - 12px) 50%;background-size:12px 12px;background-repeat:no-repeat}
+.field input:focus,.field select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(30,107,86,.13)}
+.field input.has-unit{padding-right:62px}
+.field .unit{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:11.5px;color:var(--mute);pointer-events:none;white-space:nowrap}
+.field .fh{font-size:11.5px;color:var(--mute);margin-top:5px;line-height:1.6}
+.field.invalid input,.field.invalid select{border-color:var(--danger);box-shadow:0 0 0 3px rgba(191,67,55,.12)}
+.field .err{display:none;font-size:11.5px;color:var(--danger);margin-top:5px;line-height:1.5}
+.field.invalid .err{display:block}
+.check-item{position:relative;display:flex;gap:11px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;cursor:pointer;background:var(--panel);transition:border-color .15s,background .15s}
+.check-item:hover{border-color:var(--line2)}
+.check-item input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.check-box{width:19px;height:19px;flex:0 0 auto;border-radius:6px;border:1.5px solid var(--line2);display:grid;place-items:center;margin-top:2px;transition:all .15s;background:var(--panel)}
+.check-box svg{width:12px;height:12px;opacity:0;color:#fff;stroke-width:2.8}
+.check-item.ok{border-color:var(--ok-line);background:#F7FBF9}
+.check-item.ok .check-box{background:var(--ok);border-color:var(--ok)}
+.check-item.ok .check-box svg{opacity:1}
+.check-item:has(input:focus-visible){outline:2px solid var(--brand);outline-offset:2px}
+.check-txt b{display:block;font-size:13.5px;font-weight:600;line-height:1.6}
+.check-txt>span{display:block;font-size:12px;color:var(--sub);margin-top:2px;line-height:1.65}
+.lvl{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:5px;margin-right:6px;vertical-align:1.5px;line-height:1.6;white-space:nowrap}
+.lvl.fatal{background:var(--danger-bg);color:var(--danger);border:1px solid var(--danger-line)}
+.lvl.important{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-line)}
+.lvl.minor{background:var(--panel2);color:var(--sub);border:1px solid var(--line)}
+details.acc{border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--panel2);margin-top:14px}
+details.acc summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--sub);list-style:none;display:flex;align-items:center;gap:8px;line-height:1.6}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::before{content:"+";color:var(--brand);font-weight:600;font-size:17px;width:13px;text-align:center;line-height:1}
+details.acc[open] summary::before{content:"−"}
+details.acc summary:hover{color:var(--ink)}
+details.acc .acc-body{padding-top:12px;font-size:13px;color:var(--sub);line-height:1.85}
+.mini-summary{margin-top:16px;padding:13px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);display:flex;flex-wrap:wrap;gap:6px 24px;font-size:12.5px;color:var(--sub);line-height:1.7}
+.mini-summary b{color:var(--ink);font-weight:700;font-size:14.5px;font-variant-numeric:tabular-nums}
+.mini-summary.risk{background:var(--warn-bg);border-color:var(--warn-line)}
+.mini-summary.risk b{color:var(--warn)}
+.mini-summary.risk.hot{background:var(--danger-bg);border-color:var(--danger-line)}
+.mini-summary.risk.hot b{color:var(--danger)}
+.fsep{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--ink);margin:6px 0 -4px;padding-top:14px;border-top:1px dashed var(--line);line-height:1.5}
+.fsep:first-child{border-top:0;padding-top:0;margin-top:0}
+.fsep small{font-weight:400;font-size:11.5px;color:var(--mute)}
+.money-bar{margin-top:16px;display:grid;grid-template-columns:minmax(0,230px) 1fr;gap:18px;align-items:center;padding:16px 18px;border-radius:14px;border:1px solid var(--brand-line);background:var(--brand-tint)}
+.money-bar .mp-main span{display:block;font-size:12px;color:var(--brand2);font-weight:600;letter-spacing:.02em;line-height:1.5}
+.money-bar .mp-main b{display:block;font-size:28px;font-weight:700;color:var(--brand2);line-height:1.25;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.money-bar .mp-side{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--sub);line-height:1.7}
+.money-bar .mp-side b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+
+/* ============ 向导 ============ */
+.wiz-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.stepper{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:24px}
+.step{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--sub);font-size:13px;font-weight:500;cursor:pointer;text-align:left;transition:all .15s;line-height:1.4}
+.step .sn{width:24px;height:24px;flex:0 0 auto;display:grid;place-items:center;border-radius:7px;font-size:11.5px;font-weight:600;background:var(--line);color:var(--sub);font-variant-numeric:tabular-nums}
+.step.on{border-color:var(--brand);color:#fff;background:var(--brand);font-weight:600;box-shadow:0 8px 16px -10px rgba(30,107,86,.55)}
+.step.on .sn{background:rgba(255,255,255,.24);color:#fff}
+.step.done{color:var(--ink);border-color:var(--line2);background:var(--panel)}
+.step.done .sn{background:var(--brand-tint);color:var(--brand)}
+.step-pane{display:none}
+.step-pane.on{display:block;animation:fadeUp .22s ease both}
+.pane-title{font-size:18px;font-weight:700;display:flex;align-items:center;gap:10px;margin-bottom:6px;letter-spacing:-.1px}
+.pane-title span{font-size:11.5px;font-weight:600;color:var(--brand);background:var(--brand-tint);border-radius:6px;padding:2px 7px;letter-spacing:.04em}
+.pane-sub{font-size:13.5px;color:var(--sub);margin-bottom:18px;line-height:1.8}
+.sub-label{display:block;font-size:12.5px;color:var(--sub);font-weight:500;margin:20px 0 8px}
+.cat-note{margin-top:12px;font-size:13px;color:var(--sub);line-height:1.75;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel2)}
+.cat-note b{color:var(--ink)}
+.owner-row{grid-column:1/-1;display:grid;grid-template-columns:1fr 220px;gap:14px;align-items:center;margin-top:2px}
+.owner-row .check-item{margin-bottom:0}
+.wiz-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:24px;padding-top:18px;border-top:1px solid var(--line);flex-wrap:wrap}
+.wiz-progress{font-size:12px;color:var(--mute);letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.grp-title{font-size:12px;letter-spacing:.04em;color:var(--sub);margin:20px 0 9px;display:flex;align-items:center;gap:8px;font-weight:600}
+.grp-title:first-child{margin-top:0}
+.grp-title i{width:6px;height:6px;border-radius:50%;display:inline-block}
+.grp-title.fatal i{background:var(--danger)}
+.grp-title.important i{background:var(--warn)}
+.grp-title.minor i{background:var(--mute)}
+
+/* ============ 报告 ============ */
+.report-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.report-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rep-tag{font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--brand)}
+.rep-title{font-size:clamp(22px,2.5vw,28px);font-weight:700;line-height:1.3;margin:6px 0 6px;word-break:break-word;letter-spacing:-.2px}
+.rep-meta{font-size:12.5px;color:var(--sub);line-height:1.8}
+.rep-meta b{color:var(--ink);font-weight:600}
+.verdict{display:grid;grid-template-columns:148px 1fr;gap:26px;align-items:center;padding:22px 24px;margin:18px 0 14px;background:var(--panel2);border:1px solid var(--line);border-radius:18px;scroll-margin-top:16px}
+.v-main{min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-width:0;text-align:left}
+.kpi .kk{display:block;font-size:11.5px;color:var(--sub);line-height:1.5}
+.kpi .kv{display:block;font-size:21px;font-weight:700;line-height:1.3;margin-top:2px;letter-spacing:-.3px;font-variant-numeric:tabular-nums;word-break:break-word}
+.kpi small{display:block;font-size:10.5px;color:var(--mute);margin-top:3px;line-height:1.5}
+.ring-wrap{position:relative;width:148px;height:148px;margin:0 auto}
+.ring-wrap svg{width:148px;height:148px;transform:rotate(-90deg);display:block}
+.ring-bg{fill:none;stroke:#ECE8DF;stroke-width:9}
+.ring-fg{fill:none;stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-center b{font-size:40px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.ring-center small{font-size:10.5px;color:var(--sub);letter-spacing:.04em;margin-top:6px}
+.grade-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.02em;line-height:1.6}
+.verdict h2{font-size:clamp(19px,2.1vw,24px);margin:12px 0 10px;font-weight:700;line-height:1.5;letter-spacing:-.1px}
+.verdict p{color:var(--sub);font-size:14px;line-height:1.9}
+.verdict p b{color:var(--ink)}
+.v-pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.v-pills .pill{font-size:12px;padding:5px 11px}
+.v-pills .pill b{font-weight:700;font-variant-numeric:tabular-nums}
+.redline{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--danger-line);background:var(--danger-bg);border-radius:12px;padding:13px 16px;margin:0 0 16px}
+.redline svg{color:var(--danger);margin-top:2px;width:19px;height:19px}
+.redline b{display:block;font-size:13.5px;color:#8E2F26;margin-bottom:2px}
+.redline p{font-size:12.5px;color:#7A3A33;line-height:1.75}
+.roast{border-left:3px solid var(--brand);background:var(--panel2);padding:16px 18px;border-radius:0 12px 12px 0;margin:4px 0 6px}
+.roast-head{display:flex;align-items:center;gap:7px;font-weight:600;font-size:13px;color:var(--brand);margin-bottom:9px;letter-spacing:.02em}
+.roast-head svg{width:16px;height:16px}
+.roast p{margin:0 0 9px;font-size:14px;line-height:1.95;color:#2F2D28}
+.roast p:last-child{margin:0}
+.roast b{color:var(--ink)}
+.block-title{display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:700;margin:28px 0 12px;line-height:1.4;letter-spacing:-.1px;flex-wrap:wrap}
+.block-title::before{content:"";width:3px;height:15px;border-radius:2px;background:var(--brand)}
+.block-title small{font-weight:400;color:var(--mute);font-size:12px;margin-left:2px}
+.block-title.tight{margin:6px 0 10px}
+.rep-toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.rep-toc button{padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--sub);font-size:12px;font-weight:500;cursor:pointer;line-height:1.6;transition:border-color .15s,color .15s,background .15s;white-space:nowrap}
+.rep-toc button:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-tint)}
+.rblock{scroll-margin-top:16px}
+.rblock>.block-title:first-child{margin-top:24px}
+.dims{display:grid;gap:14px}
+.dim{display:grid;grid-template-columns:110px 1fr 46px;column-gap:12px;row-gap:4px;align-items:center}
+.dim .dn{font-size:13px;font-weight:600;line-height:1.4}
+.dim .dn small{display:block;font-size:11px;color:var(--mute);font-weight:400;margin-top:1px}
+.dim .dmid{min-width:0}
+.bar{height:8px;border-radius:99px;background:#EFEBE2;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.dim .dmid small{display:block;font-size:12px;color:var(--sub);margin-top:6px;line-height:1.6}
+.dim .ds{font-weight:700;font-size:17px;text-align:right;font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.tile .tk{font-size:12px;color:var(--sub);line-height:1.5}
+.tile .tv{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:3px;line-height:1.3;word-break:break-word;letter-spacing:-.3px}
+.tile .td{font-size:11px;color:var(--mute);margin-top:3px;line-height:1.55}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+.tbl th,.tbl td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.6}
+.tbl tr:last-child td,.tbl tr:last-child th{border-bottom:none}
+.tbl th{font-size:11.5px;letter-spacing:.03em;color:var(--mute);font-weight:600;background:var(--panel2);white-space:nowrap}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl tr.hl td{background:var(--brand-tint)}
+.tbl tr.total td{font-weight:700;border-top:1px solid var(--line2)}
+.advice{display:grid;gap:9px;list-style:none;padding:0}
+.advice li{display:flex;gap:11px;padding:12px 14px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);align-items:flex-start}
+.advice .atag{flex:0 0 auto;font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;letter-spacing:.03em;margin-top:2px;line-height:1.7}
+.atag.danger{background:var(--danger-bg);color:var(--danger);border:1px solid var(--danger-line)}
+.atag.amber{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-line)}
+.atag.violet{background:var(--panel);color:var(--sub);border:1px solid var(--line2)}
+.atag.green{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-line)}
+.advice p{font-size:13.5px;line-height:1.8;color:#2F2D28}
+.advice p b{color:var(--ink)}
+.whatif{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.whatif-item{padding:14px 16px;border-radius:12px;border:1px solid var(--brand-line);background:var(--brand-tint);display:flex;flex-direction:column;gap:5px}
+.whatif-item b{font-size:13.5px;line-height:1.6}
+.whatif-item span{font-size:12.5px;color:var(--sub)}
+.whatif-item span b{font-size:15px;font-variant-numeric:tabular-nums}
+.acc-list{margin-top:2px}
+.acc-list .arow{display:flex;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:12.5px;line-height:1.8}
+.acc-list .arow:last-child{border-bottom:none}
+.acc-list .arow .ak{flex:0 0 112px;color:var(--mute);font-size:12px;padding-top:1px}
+.acc-list .arow .av{flex:1;color:var(--sub);word-break:break-word}
+.acc-list .arow .av b{color:var(--ink)}
+.boundary{font-size:12px;color:var(--mute);border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:12px 14px;line-height:1.85;margin-top:20px}
+.boundary b{color:var(--sub)}
+.report-foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.report-sheet{padding:30px 34px}
+
+/* ============ 算账问答 ============ */
+.chat-shell{display:flex;flex-direction:column;height:calc(100vh - 205px);min-height:520px;max-height:820px;padding:0;overflow:hidden}
+.chat-head{display:flex;align-items:center;gap:11px;padding:13px 18px;border-bottom:1px solid var(--line);background:var(--panel);flex:0 0 auto}
+.chat-head .mini-avatar{width:36px;height:36px;border-radius:10px;flex:0 0 auto}
+.chat-head h2{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;line-height:1.4}
+.chat-head p{font-size:11.5px;color:var(--mute);margin-top:1px;line-height:1.5}
+.chat-head .chat-clear{margin-left:auto;flex:0 0 auto;white-space:nowrap}
+.scroll-hint{display:none;font-size:11.5px;color:var(--mute);margin:0 0 7px;text-align:right;letter-spacing:.02em}
+.chat-log{flex:1;overflow-y:auto;padding:18px 18px 10px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth;overscroll-behavior:contain;background:var(--panel2)}
+.msg{display:flex;gap:9px;max-width:88%;align-items:flex-start}
+.msg.me{align-self:flex-end;justify-content:flex-end}
+.msg .ava{width:28px;height:28px;border-radius:8px;flex:0 0 auto;margin-top:2px}
+.bubble{padding:10px 14px;border-radius:14px;border-top-left-radius:4px;font-size:14px;line-height:1.8;border:1px solid var(--line);background:var(--panel);color:#2F2D28;min-width:0;word-break:break-word}
+.bubble p{margin:0 0 8px}
+.bubble p:last-child{margin:0}
+.bubble b{color:var(--ink)}
+.bubble .num{font-variant-numeric:tabular-nums}
+.msg.me .bubble{border-top-left-radius:14px;border-top-right-radius:4px;background:var(--brand);border-color:var(--brand);color:#fff}
+.ledger{margin:9px 0 10px;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:12.5px;background:var(--panel2)}
+.ledger .lrow{display:flex;justify-content:space-between;gap:12px;padding:7px 11px;border-bottom:1px solid var(--line);line-height:1.6}
+.ledger .lrow:last-child{border-bottom:none}
+.ledger .lrow span{color:var(--sub);flex:0 0 auto}
+.ledger .lrow b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.ledger .lrow.big{background:var(--brand-tint)}
+.ledger .lrow.big span{color:var(--brand2)}
+.ledger .lrow .pos{color:var(--ok)}.ledger .lrow .neg{color:var(--danger)}
+.typing{display:inline-flex;gap:5px;align-items:center;padding:6px 2px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--brand);opacity:.4;animation:blink 1.1s infinite ease-in-out}
+.typing i:nth-child(2){animation-delay:.16s}.typing i:nth-child(3){animation-delay:.32s}
+.chat-chips{display:flex;gap:7px;flex-wrap:wrap;padding:10px 18px 2px;flex:0 0 auto;border-top:1px solid var(--line);background:var(--panel)}
+.chat-chips button{font-size:11.5px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--sub);cursor:pointer;line-height:1.6;transition:border-color .15s,color .15s,background .15s;text-align:left}
+.chat-chips button:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-tint)}
+.chat-input{display:flex;gap:9px;padding:10px 18px 14px;background:var(--panel);flex:0 0 auto}
+.chat-input textarea{flex:1;resize:none;height:46px;padding:10px 13px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:14.5px;line-height:1.6;min-width:0}
+.chat-input textarea::placeholder{color:#B3ADA1}
+.chat-input textarea:focus{outline:none;border-color:var(--brand);background:var(--panel);box-shadow:0 0 0 3px rgba(30,107,86,.12)}
+.chat-send{width:50px;height:46px;flex:0 0 auto;border-radius:11px;border:none;cursor:pointer;display:grid;place-items:center;background:var(--brand);color:#fff;transition:background .15s,transform .15s}
+.chat-send:hover{background:var(--brand2);transform:translateY(-1px)}
+.chat-send:disabled{opacity:.5;cursor:not-allowed}
+.llm-box{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.llm-box .field label{font-size:11.5px}
+.llm-box .field input{font-size:13px;padding:8px 10px}
+.llm-note{font-size:12px;color:var(--mute);line-height:1.8;margin-top:10px}
+
+/* ============ 铺子对比 ============ */
+.winner{padding:15px 18px;border-radius:14px;border:1px solid var(--brand-line);background:var(--brand-tint);margin-bottom:14px;font-size:14px;line-height:1.85;color:#2F2D28}
+.winner b{color:var(--brand2)}
+.winner small{display:block;font-size:12px;color:var(--sub);margin-top:3px}
+.winner.bad{border-color:var(--danger-line);background:var(--danger-bg)}
+.winner.bad b{color:#8E2F26}
+.cmp-table th:first-child,.cmp-table td:first-child{position:sticky;left:0;background:var(--panel);z-index:1;min-width:112px}
+.cmp-table td:first-child{color:var(--sub);font-weight:500}
+.cmp-table thead th:first-child{background:var(--panel2)}
+.cmp-table td.best{color:var(--brand2);font-weight:700;background:var(--brand-tint)}
+.cmp-table thead th b{display:block;color:var(--ink);font-size:13px;font-weight:600;letter-spacing:0;white-space:normal;word-break:break-word;max-width:180px}
+.cmp-table thead th small{display:block;font-weight:400;font-size:11px;color:var(--mute);margin-top:2px;letter-spacing:0}
+.shop-list{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}
+.shop-card{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--panel);display:flex;flex-direction:column;gap:12px;min-width:0}
+.shop-card .st{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.shop-card h3{font-size:15.5px;font-weight:600;line-height:1.5;word-break:break-word}
+.shop-card .st-meta{font-size:12px;color:var(--sub);margin-top:3px;line-height:1.6}
+.shop-card .date{font-size:11px;color:var(--mute);margin-top:2px}
+.score-badge{flex:0 0 auto;width:56px;height:56px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:20px;line-height:1;font-variant-numeric:tabular-nums}
+.score-badge small{font-size:9.5px;font-weight:500;margin-top:4px;opacity:.9}
+.mini-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.mini-metrics div{padding:8px 9px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);min-width:0}
+.mini-metrics span{display:block;font-size:10.5px;color:var(--mute);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-metrics b{display:block;font-size:12.5px;font-weight:700;margin-top:2px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.shop-card .sa{display:flex;gap:8px;flex-wrap:wrap}
+.empty-state{text-align:center;padding:52px 20px 46px}
+.empty-state .ee{width:56px;height:56px;border-radius:16px;margin:0 auto 14px;display:grid;place-items:center;background:var(--brand-tint);color:var(--brand)}
+.empty-state .ee svg{width:26px;height:26px}
+.empty-state h3{font-size:18px;font-weight:700;margin-bottom:6px}
+.empty-state p{font-size:13.5px;color:var(--sub);max-width:460px;margin:0 auto 20px;line-height:1.85}
+.empty-state .ea{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* ============ 开店指南 ============ */
+.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.rule{display:flex;gap:13px;padding:15px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel2)}
+.rule .no{font-weight:700;font-size:21px;line-height:1.25;color:var(--brand);opacity:.4;min-width:30px;flex:0 0 auto;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.rule h3{font-size:14px;font-weight:600;margin-bottom:4px;line-height:1.55}
+.rule p{font-size:12.5px;color:var(--sub);line-height:1.8}
+.matrix-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.matrix{border-collapse:separate;border-spacing:0;width:100%;min-width:760px;font-size:12px}
+.matrix th,.matrix td{padding:7px 5px;text-align:center;border-bottom:1px solid var(--line)}
+.matrix tr:last-child th,.matrix tr:last-child td{border-bottom:none}
+.matrix thead th{color:var(--sub);font-weight:600;font-size:11.5px;background:var(--panel2);white-space:nowrap;position:sticky;top:0}
+.matrix tbody th{text-align:left;font-weight:600;white-space:nowrap;padding-left:13px;color:var(--ink);font-size:12.5px;background:var(--panel);position:sticky;left:0;z-index:1}
+.matrix thead th:first-child{text-align:left;padding-left:13px;z-index:2;left:0;position:sticky}
+.cell{display:inline-flex;align-items:center;justify-content:center;min-width:42px;padding:4px 7px;border-radius:8px;font-weight:600;font-size:11.5px;cursor:pointer;transition:transform .14s,filter .14s;border:1px solid transparent;background:transparent;line-height:1.5;font-variant-numeric:tabular-nums}
+.cell:hover{transform:translateY(-1px);filter:brightness(.96)}
+.cell.s4{background:var(--ok-bg);color:#17684A;border-color:var(--ok-line)}
+.cell.s3{background:#E9F0F6;color:#2B5F86;border-color:#C9DAE9}
+.cell.s2{background:var(--warn-bg);color:#85610E;border-color:var(--warn-line)}
+.cell.s1{background:var(--danger-bg);color:#A23E33;border-color:var(--danger-line)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:11px;line-height:1.7}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.dict-list{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;align-items:start}
+.dict-list details{border:1px solid var(--line);border-radius:10px;padding:11px 14px;background:var(--panel2)}
+.dict-list summary{cursor:pointer;font-weight:600;font-size:13.5px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;line-height:1.6}
+.dict-list summary::-webkit-details-marker{display:none}
+.dict-list summary::after{content:"+";color:var(--brand);font-size:16px;font-weight:600;line-height:1}
+.dict-list details[open] summary::after{content:"−"}
+.dict-list details p{font-size:12.5px;color:var(--sub);line-height:1.85;padding-top:8px;margin-top:8px;border-top:1px solid var(--line)}
+.quotes{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.quote{padding:13px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-size:13.5px;font-weight:500;line-height:1.75}
+.quote::before{content:"“";color:var(--brand);font-family:Georgia,serif;font-size:22px;line-height:0;vertical-align:-5px;margin-right:2px}
+.cap-tbl{width:100%;border-collapse:collapse;font-size:12.5px;min-width:640px}
+.cap-tbl th,.cap-tbl td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--line);line-height:1.65}
+.cap-tbl tr:last-child td{border-bottom:none}
+.cap-tbl th{font-size:11.5px;letter-spacing:.03em;color:var(--mute);background:var(--panel2);font-weight:600;white-space:nowrap}
+.cap-tbl td b{color:var(--brand);font-variant-numeric:tabular-nums}
+
+/* ============ 指南分区导航 ============ */
+.guide-nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.guide-nav button{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--sub);font-size:13px;font-weight:600;cursor:pointer;line-height:1.6;transition:border-color .15s,color .15s,background .15s}
+.guide-nav button:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-tint)}
+.guide-nav button i{font-style:normal;font-weight:500;font-size:11.5px;color:var(--mute)}
+.gcard{scroll-margin-top:16px}
+
+/* ============ 提示条 ============ */
+.toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,12px);z-index:200;padding:10px 18px;border-radius:10px;background:#1D1C19;color:#fff;font-size:13px;font-weight:500;box-shadow:0 12px 30px -10px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;max-width:86vw;text-align:center;line-height:1.6}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ============ 动画 ============ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes blink{0%,80%,100%{opacity:.3;transform:scale(.85)}40%{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+
+/* ============ 响应式 ============ */
+@media (max-width:1080px){
+  .main{padding:28px 28px 60px}
+  .hero{gap:30px}
+  .tiles{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:980px){
+  .app{flex-direction:column}
+  .sidebar{display:none}
+  .topbar{display:flex;width:100%;position:sticky;top:0;z-index:40;align-items:center;justify-content:space-between;gap:10px;padding:9px 16px;padding-top:calc(9px + env(safe-area-inset-top));background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .topbar .brand{padding:0}
+  .topbar .brand-mark{width:28px;height:28px}
+  .topbar .brand-text b{font-size:16px}
+  .topbar .brand-text small{font-size:10px}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:50;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 4px;border-radius:10px;font-size:10.5px;font-weight:500;color:var(--mute);transition:color .15s,background .15s;line-height:1.3;position:relative}
+  .tabbar a svg{width:21px;height:21px}
+  .tabbar a.active{color:var(--brand);background:var(--brand-tint);font-weight:600}
+  .tab-badge{position:absolute;top:3px;right:calc(50% - 21px);min-width:15px;height:15px;padding:0 4px;border-radius:99px;background:var(--danger);color:#fff;font-size:9px;font-weight:600;display:none;place-items:center;line-height:1;font-variant-numeric:tabular-nums}
+  .tab-badge.on{display:inline-grid}
+  .main{padding:20px 16px 96px;max-width:none}
+  .rblock,.gcard{scroll-margin-top:72px}
+  .site-foot{padding-bottom:16px}
+  .hero{grid-template-columns:1fr;gap:26px;padding-top:2px}
+  .hero-copy h1{font-size:clamp(29px,7.6vw,38px)}
+  .qc-grid{grid-template-columns:1fr}
+  .chat-shell{height:calc(100dvh - 284px);min-height:320px;max-height:none}
+  .chat-shell{height:calc(100vh - 284px)}
+  .toast{bottom:84px}
+  .card{padding:20px}
+  .report-sheet{padding:22px 18px}
+}
+@media (max-width:820px){
+  .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .span3,.span4{grid-column:span 2}
+  .tiles{grid-template-columns:repeat(2,1fr)}
+  .tile .tv{font-size:18px}
+  .llm-box{grid-template-columns:1fr}
+  .shop-list{grid-template-columns:1fr}
+  .rules{grid-template-columns:1fr}
+  .dict-list{grid-template-columns:1fr}
+  .quotes{grid-template-columns:1fr}
+  .owner-row{grid-template-columns:1fr}
+  .verdict{grid-template-columns:1fr;gap:16px;justify-items:center;text-align:center;padding:18px 14px 18px}
+  .money-bar{grid-template-columns:1fr;gap:8px;padding:14px 16px}
+  .money-bar .mp-main b{font-size:24px}
+  .money-bar .mp-side{flex-direction:row;flex-wrap:wrap;gap:4px 18px}
+  .verdict h2{margin-top:10px}
+  .v-pills{justify-content:center}
+  .whatif{grid-template-columns:1fr}
+  .dim{grid-template-columns:96px 1fr 42px;column-gap:10px}
+  .dim .dn small{font-size:10.5px}
+}
+@media (max-width:640px){
+  .opt-grid,.opt-grid.dist{grid-template-columns:repeat(2,1fr)}
+  .opt{min-height:76px;padding:12px}
+  .stepper{gap:6px}
+  .step{flex-direction:column;gap:3px;padding:8px 3px;font-size:11px;text-align:center;justify-content:center}
+  .step .sn{width:22px;height:22px;font-size:10.5px}
+  .card{padding:16px}
+  .report-sheet{padding:18px 15px}
+  .features{grid-template-columns:1fr}
+  .feature{min-height:auto}
+  .home-stats{grid-template-columns:repeat(2,1fr);gap:8px;margin-top:24px}
+  .hstat{padding:11px 12px}
+  .hstat .v{font-size:20px}
+  .hero-card{padding:18px 16px 14px}
+  .mini-metrics{grid-template-columns:repeat(2,1fr)}
+  .dim{grid-template-columns:1fr 44px;grid-template-areas:"dn ds" "dmid dmid"}
+  .dim .dn{grid-area:dn}
+  .dim .ds{grid-area:ds}
+  .dim .dmid{grid-area:dmid}
+  .chat-log{padding:14px 12px 8px}
+  .chat-chips{padding:9px 12px 2px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .chat-chips::-webkit-scrollbar{display:none}
+  .chat-chips button{white-space:nowrap;flex:0 0 auto}
+  .chat-input{padding:9px 12px 12px;gap:8px}
+  .chat-input textarea{height:50px;padding:9px 12px;font-size:13.5px;line-height:1.55}
+  .chat-send{height:50px}
+  .msg{max-width:96%}
+  .report-actions{width:100%}
+  .report-actions .btn{flex:1 1 auto}
+  .scroll-hint{display:block}
+  .chat-head{padding:10px 12px;gap:9px}
+  .chat-head .chat-clear{margin-left:auto}
+  .wiz-head{margin-bottom:12px}
+  .dim .dmid small{font-size:11.5px}
+  .tiles{gap:8px}
+  .tile{padding:11px 12px}
+  .tile .tv{font-size:17px}
+  .block-title{font-size:14.5px;margin:22px 0 10px}
+  .hc-score{gap:14px}
+  .q-res .q-v{font-size:23px}
+  .wiz-foot{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
+  .wiz-progress{grid-column:1 / -1;grid-row:1;text-align:left}
+  .wiz-foot #btnPrev{grid-column:1;grid-row:2}
+  .wiz-foot #btnNext{grid-column:2;grid-row:2;width:100%}
+  .v-main{width:100%}
+  .kpis{gap:7px}
+  .kpi{padding:9px 8px}
+  .kpi .kv{font-size:16.5px}
+  .kpi small{font-size:10px}
+  .rep-toc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:12px}
+  .rep-toc::-webkit-scrollbar{display:none}
+  .rep-toc button{flex:0 0 auto}
+  .guide-nav{gap:6px;margin-bottom:12px}
+  .guide-nav button{padding:6px 12px;font-size:12.5px}
+  .hero-cta .btn{flex:1 1 auto}
+}
+
+/* ============ 打印：诊断报告可存 PDF ============ */
+@media print{
+  :root{--ink:#111827;--sub:#374151;--mute:#6b7280;--line:#d1d5db;--line2:#9ca3af;--brand:#0f5a46;--brand2:#0f5a46;--brand-tint:#f0f7f4;--brand-line:#b9d3c8;--bg:#fff;--panel:#fff;--panel2:#f8f9fa;--shadow:none}
+  body{background:#fff!important;color:#111827;font-size:12px}
+  .sidebar,.topbar,.tabbar,.site-foot,.no-print{display:none!important}
+  .app{display:block}
+  .main{padding:0;max-width:none}
+  .view{display:none!important}
+  .view.active{display:block!important;animation:none!important;opacity:1!important;transform:none!important}
+  .card,.report-sheet{background:#fff!important;border-color:#d1d5db!important;box-shadow:none!important;padding:0!important}
+  .tile,.advice li,.whatif-item,.boundary,.roast,.mini-summary,.shop-card,.feature,.hstat,.hc-tip,.cat-note{background:#f8f9fa!important;border-color:#d1d5db!important}
+  .tbl th,.tbl td{border-color:#d1d5db}
+  .tbl th{background:#f3f4f6!important}
+  .ring-fg{filter:none!important}
+  .chat-log,.bubble{background:#fff!important}
+  .verdict{background:#fff!important;border-color:#d1d5db!important;padding:14px 0!important}
+  .kpi{background:#f8f9fa!important;border-color:#d1d5db!important}
+  .block-title{page-break-after:avoid}
+  .dim,.tile,.advice li,.whatif-item{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ SVG 图标与品牌标志 ============ -->
+<svg class="svg-defs" aria-hidden="true" focusable="false">
+  <symbol id="i-logo" viewBox="0 0 24 24">
+    <rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="#1E6B56"/>
+    <path d="M6.3 10.8 12 6.2l5.7 4.6v7a.9.9 0 0 1-.9.9H7.2a.9.9 0 0 1-.9-.9z" fill="#fff"/>
+    <path d="M10.2 18.7v-4a.8.8 0 0 1 .8-.8h2a.8.8 0 0 1 .8.8v4z" fill="#1E6B56"/>
+  </symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-5.6 7-11.2A7 7 0 1 0 5 9.8C5 15.4 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.6"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.6A1.6 1.6 0 0 1 5.6 4h12.8A1.6 1.6 0 0 1 20 5.6v8.8a1.6 1.6 0 0 1-1.6 1.6H10l-4.6 4v-4h-.8A1.6 1.6 0 0 1 3 14.4z" transform="translate(0.5 0)"/><path d="M8 8.6h8M8 12h5"/></symbol>
+  <symbol id="i-bars" viewBox="0 0 24 24"><path d="M5 20v-6M12 20V4M19 20v-10M3 20h18"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h13a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2z"/><path d="M5 17a2 2 0 0 1 2-2h12"/><path d="M9 8h6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.2M12 17.2v.4"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5"/><path d="M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.2L5 21V4a1 1 0 0 1 1-1z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-3M4 4v5h5M4 13a8 8 0 0 0 14.6 3M20 20v-5h-5"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.5l2.3 7.2 7.2 2.3-7.2 2.3L12 21.5l-2.3-7.2L2.5 12l7.2-2.3z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4.5 14H11l-1 8 8.5-12H12z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+</svg>
+
+<div class="app">
+  <!-- ============ 桌面侧栏 ============ -->
+  <aside class="sidebar" aria-label="侧边导航">
+    <a class="brand" href="#/home" aria-label="开铺参谋 首页">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-logo"/></svg>
+      <span class="brand-text"><b>开铺参谋</b><small>餐饮选址 · 算账 · 避坑</small></span>
+    </a>
+    <nav class="side-nav" aria-label="主导航">
+      <a href="#/home" data-nav="home"><svg class="ic"><use href="#i-home"/></svg>首页</a>
+      <a href="#/checkup" data-nav="checkup"><svg class="ic"><use href="#i-pin"/></svg>选址评估</a>
+      <a href="#/chat" data-nav="chat"><svg class="ic"><use href="#i-chat"/></svg>算账问答</a>
+      <a href="#/compare" data-nav="compare"><svg class="ic"><use href="#i-bars"/></svg>铺子对比<span class="nav-badge" id="navBadge">0</span></a>
+      <a href="#/guide" data-nav="guide"><svg class="ic"><use href="#i-book"/></svg>开店指南</a>
+    </nav>
+    <div class="side-foot">
+      数据只存在本机浏览器<br>不联网 · 免注册 · 可离线使用
+    </div>
+  </aside>
+
+  <!-- ============ 移动顶栏 ============ -->
+  <header class="topbar">
+    <a class="brand" href="#/home">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-logo"/></svg>
+      <span class="brand-text"><b>开铺参谋</b><small>餐饮开店决策工具</small></span>
+    </a>
+  </header>
+
+  <main class="main">
+    <!-- ============================================================ 首页 -->
+    <section class="view" id="view-home" aria-labelledby="homeTitle">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">餐饮开店决策工具</div>
+          <h1 id="homeTitle">开店之前，<br>先把<span class="accent">这间铺子</span>算明白。</h1>
+          <p class="lead">填几个数，算出每天的保本营业额、回本周期和签约前必须核实的事项，再决定这间铺子——<b class="tone-green">能签</b>、<b class="tone-yellow">再谈谈</b>，还是<b class="tone-red">先放弃</b>。</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#/checkup">开始选址评估 <svg class="ic"><use href="#i-arrow"/></svg></a>
+            <a class="btn btn-ghost" href="#/chat"><svg class="ic"><use href="#i-chat"/></svg> 直接报数算账</a>
+          </div>
+          <div class="hero-note">
+            <span><svg class="ic"><use href="#i-check"/></svg>约 90 秒出结果</span>
+            <span><svg class="ic"><use href="#i-check"/></svg>不用注册</span>
+            <span><svg class="ic"><use href="#i-check"/></svg>数据只存本机</span>
+          </div>
+          <div class="home-mine" id="homeMine" hidden>
+            <div class="home-mine-head"><b>我的评估记录</b><a href="#/compare">查看对比 →</a></div>
+            <div class="home-stats" aria-label="我的评估记录统计（仅本机）">
+              <div class="hstat"><div class="v" id="statCount">0</div><div class="k">已评估铺子</div></div>
+              <div class="hstat"><div class="v tone-red" id="statRed">0</div><div class="k">红灯 · 建议放弃</div></div>
+              <div class="hstat"><div class="v" id="statAvg">—</div><div class="k">平均开铺指数</div></div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="hero-card" aria-label="示例诊断报告预览">
+          <div class="hc-head">
+            <span class="pill pill-green">示例报告</span>
+            <span class="hc-name">学府路 12 号 · 奶茶饮品</span>
+          </div>
+          <div class="hc-score">
+            <div class="hc-ring">
+              <svg viewBox="0 0 84 84" aria-hidden="true">
+                <circle cx="42" cy="42" r="34" fill="none" stroke="#ECE8DF" stroke-width="7"></circle>
+                <circle cx="42" cy="42" r="34" fill="none" stroke="#1E8E5E" stroke-width="7" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="32" transform="rotate(-90 42 42)"></circle>
+              </svg>
+              <b>85</b>
+            </div>
+            <div>
+              <div class="hc-grade"><b>开铺指数 85</b><span class="pill pill-green">绿灯 · 可以推进</span></div>
+              <p>底子不错：租金在健康线内，客流账也能过。签字前把没核实的事项走完。</p>
+            </div>
+          </div>
+          <div class="hc-rows">
+            <div><span>保本日营业额</span><b>¥944</b></div>
+            <div><span>预估月净利</span><b class="tone-green">+¥12,715</b></div>
+            <div><span>回本周期</span><b>约 13.4 个月</b></div>
+          </div>
+          <div class="hc-tip" id="heroTip">旺铺会转让？旺铺只会转给你。<small>—— 开铺参谋 · 开店提醒</small></div>
+        </aside>
+      </div>
+
+      <!-- 30 秒快算 -->
+      <div class="card" style="margin-top:28px">
+        <div class="section-head">
+          <div>
+            <h2>30 秒快算：一天要卖多少才不亏？</h2>
+            <p>填月成本、毛利率和客单价，马上算出保本营业额和每天至少要卖多少单。</p>
+          </div>
+          <span class="pill">本地计算 · 可复核</span>
+        </div>
+        <div class="qc-grid">
+          <div class="form-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+            <div class="field"><label for="qRent">月租金</label><div class="ctl"><input id="qRent" type="number" inputmode="decimal" value="8000" min="0" step="any"><span class="unit">元/月</span></div></div>
+            <div class="field"><label for="qLabor">月人工</label><div class="ctl"><input id="qLabor" type="number" inputmode="decimal" value="9000" min="0" step="any"><span class="unit">元/月</span></div></div>
+            <div class="field"><label for="qUtility">月水电杂费</label><div class="ctl"><input id="qUtility" type="number" inputmode="decimal" value="2500" min="0" step="any"><span class="unit">元/月</span></div></div>
+            <div class="field"><label for="qMargin">毛利率</label><div class="ctl"><input id="qMargin" type="number" inputmode="decimal" value="55" min="0.1" max="100" step="any"><span class="unit">%</span></div></div>
+            <div class="field"><label for="qPrice">客单价</label><div class="ctl"><input id="qPrice" type="number" inputmode="decimal" value="22" min="0.1" step="any"><span class="unit">元/单</span></div></div>
+          </div>
+          <div class="q-out" id="qOut"></div>
+        </div>
+      </div>
+
+      <!-- 功能入口 -->
+      <div class="section-head mt">
+        <div>
+          <h2>四件工具，按需取用</h2>
+          <p>从算一笔账到签约前逐条核实，每件都能单独用，数据互通。</p>
+        </div>
+      </div>
+      <div class="features">
+        <a class="feature" href="#/checkup">
+          <span class="fi"><svg class="ic"><use href="#i-pin"/></svg></span>
+          <h3>选址评估</h3>
+          <p>4 步填清业态、商圈、客流和成本，生成 0–100 分开铺指数：五维评分、保本线、回本和行动清单。</p>
+          <span class="go">开始评估 <svg class="ic"><use href="#i-arrow"/></svg></span>
+        </a>
+        <a class="feature" href="#/chat">
+          <span class="fi"><svg class="ic"><use href="#i-chat"/></svg></span>
+          <h3>算账问答</h3>
+          <p>用大白话报数，比如“一天卖 1500、房租 8000、毛利 55%”，马上算出保本线和月净利；也能问选址、转让费和合同。</p>
+          <span class="go">去问一问 <svg class="ic"><use href="#i-arrow"/></svg></span>
+        </a>
+        <a class="feature" href="#/compare">
+          <span class="fi"><svg class="ic"><use href="#i-bars"/></svg></span>
+          <h3>铺子对比</h3>
+          <p>看中的铺子都评估一遍存下来，用同一把尺子横着比：指数、租金、保本线、回本、风险项。</p>
+          <span class="go">去对比 <svg class="ic"><use href="#i-arrow"/></svg></span>
+        </a>
+        <a class="feature" href="#/guide">
+          <span class="fi"><svg class="ic"><use href="#i-book"/></svg></span>
+          <h3>开店指南</h3>
+          <p>业态 × 商圈适配表、10 条选址铁律、数客流方法、14 个避坑词条和开店提醒。</p>
+          <span class="go">翻指南 <svg class="ic"><use href="#i-arrow"/></svg></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============================================================ 选址评估 -->
+    <section class="view" id="view-checkup" aria-labelledby="checkupTitle">
+      <div id="wizard">
+        <div class="wiz-head">
+          <div>
+            <div class="eyebrow">4 步 · 约 90 秒</div>
+            <h2 class="page-title" id="checkupTitle">选址评估</h2>
+            <p class="page-sub">数据填得越实，结果越准。切换业态或城市只会重置那组参考默认值，其余数据不会丢。</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="stepper" id="stepper" role="tablist" aria-label="评估步骤">
+            <button type="button" class="step on" data-step="1" role="tab"><span class="sn">01</span>卖什么</button>
+            <button type="button" class="step" data-step="2" role="tab"><span class="sn">02</span>铺在哪</button>
+            <button type="button" class="step" data-step="3" role="tab"><span class="sn">03</span>钱的账</button>
+            <button type="button" class="step" data-step="4" role="tab"><span class="sn">04</span>避坑核实</button>
+          </div>
+
+          <!-- Step 1 -->
+          <div class="step-pane on" data-pane="1">
+            <h3 class="pane-title"><span>01</span>先定卖什么</h3>
+            <p class="pane-sub">点一个业态，会自动填入一组参考默认值（面积、客单、毛利、投入、人工等），后面都能改。再选城市等级。</p>
+            <div class="opt-grid" id="catGrid" role="group" aria-label="选择业态"></div>
+            <div class="cat-note" id="catNote"></div>
+            <span class="sub-label">城市等级 <span class="muted">（只影响参考默认值，不直接加减分）</span></span>
+            <div class="chip-row" id="cityRow" role="group" aria-label="选择城市等级"></div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step-pane" data-pane="2">
+            <h3 class="pane-title"><span>02</span>铺子在哪、门口有多少人</h3>
+            <p class="pane-sub">商圈、位置和客流是选址的关键。客流不确定？先看商圈提示，再用下面的“10 分钟换算法”估算。</p>
+            <div class="opt-grid dist" id="distGrid" role="group" aria-label="选择商圈类型"></div>
+            <div class="cat-note" id="distHint"></div>
+            <div class="form-grid" style="margin-top:18px">
+              <div class="fsep">铺子信息</div>
+              <div class="field span2"><label for="fName">给这间铺子起个名 <span class="muted">（选填）</span></label><input id="fName" type="text" maxlength="30" placeholder="例：学府路 12 号 / 万达金街 B1" autocomplete="off"><div class="fh">存对比、看报告时用来认门；不填就叫“业态 · 商圈 · 未命名铺子”</div></div>
+              <div class="field span2"><label for="fPosition">铺子位置</label><select id="fPosition"></select><div class="fh" id="posHint">—</div></div>
+              <div class="field span2"><label for="fArea">面积</label><div class="ctl"><input id="fArea" type="number" inputmode="decimal" min="1" step="any" placeholder="例：25"><span class="unit">㎡</span></div></div>
+              <div class="field span2"><label for="fWidth">门头宽度 <span class="muted">（选填）</span></label><div class="ctl"><input id="fWidth" type="number" inputmode="decimal" min="0" step="any" placeholder="例：3.5"><span class="unit">米</span></div></div>
+              <div class="fsep">租金与转让 <small>决定租金占比和回本本金</small></div>
+              <div class="field"><label for="fRent">月租金</label><div class="ctl"><input id="fRent" type="number" inputmode="decimal" min="0" step="any" placeholder="例：8000"><span class="unit">元/月</span></div></div>
+              <div class="field"><label for="fProperty">物业费 <span class="muted">（没有填 0）</span></label><div class="ctl"><input id="fProperty" type="number" inputmode="decimal" min="0" step="any" placeholder="没有填 0"><span class="unit">元/月</span></div></div>
+              <div class="field span2"><label for="fTransfer">转让费 / 顶手费 <span class="muted">（没有填 0）</span></label><div class="ctl"><input id="fTransfer" type="number" inputmode="decimal" min="0" step="any" placeholder="没有填 0"><span class="unit">元</span></div><div class="fh">这笔钱也是你的回本本金，别当它不存在</div></div>
+              <div class="fsep">竞争与客流 <small>决定客流得分和营业额估算</small></div>
+              <div class="field"><label for="fCompetitors">500 米内同类门店数</label><div class="ctl"><input id="fCompetitors" type="number" inputmode="decimal" min="0" step="1" placeholder="例：4"><span class="unit">家</span></div><div class="fh">含外卖店；打开外卖 App 搜一圈</div></div>
+              <div class="field"><label for="fWeekday">工作日日均路过客流</label><div class="ctl"><input id="fWeekday" type="number" inputmode="decimal" min="0" step="any" placeholder="例：1800"><span class="unit">人次/天</span></div></div>
+              <div class="field span2"><label for="fWeekend">周末日均路过客流</label><div class="ctl"><input id="fWeekend" type="number" inputmode="decimal" min="0" step="any" placeholder="例：3000"><span class="unit">人次/天</span></div><div class="fh">工作日、周末至少填一个；只填一个，另一个按 0 算</div></div>
+            </div>
+
+            <details class="acc">
+              <summary>不会数客流？用“10 分钟换算法”</summary>
+              <div class="acc-body">
+                <p>站在铺子门口，工作日、周末各挑早/中/晚 3 个时段，每个时段数 10 分钟，记下路过人数。10 分钟人数 × 6 = 每小时，再 × 10 小时（按有效营业 10 小时）= 全天估算。</p>
+                <div class="form-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px;align-items:end">
+                  <div class="field"><label for="fw10">工作日 10 分钟数到</label><div class="ctl"><input id="fw10" type="number" inputmode="decimal" min="0" step="any" placeholder="例：30"><span class="unit">人</span></div></div>
+                  <div class="field"><label for="fe10">周末 10 分钟数到</label><div class="ctl"><input id="fe10" type="number" inputmode="decimal" min="0" step="any" placeholder="例：50"><span class="unit">人</span></div></div>
+                  <div class="field"><button type="button" class="btn btn-ghost btn-block" style="padding:10px 12px" onclick="applyFlowEstimate()">× 60 换算并填入</button></div>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step-pane" data-pane="3">
+            <h3 class="pane-title"><span>03</span>把钱摊开算</h3>
+            <p class="pane-sub">全部按月填。毛利 =（售价 − 食材成本）÷ 售价；拿不准先用默认值，不要为了好看把数填虚。</p>
+            <div class="form-grid">
+              <div class="fsep">卖多少、赚多少 <small>毛利率 =（售价 − 食材成本）÷ 售价</small></div>
+              <div class="field span2"><label for="fPrice">客单价</label><div class="ctl"><input id="fPrice" type="number" inputmode="decimal" min="0.1" step="any"><span class="unit">元/单</span></div></div>
+              <div class="field span2"><label for="fMargin">毛利率</label><div class="ctl"><input id="fMargin" type="number" inputmode="decimal" min="0.1" max="100" step="any"><span class="unit">%</span></div></div>
+              <div class="fsep">每月固定开支 <small>房租在「铺在哪」那步填；这里填其余每月都要出的钱</small></div>
+              <div class="field"><label for="fLabor">月人工 <span class="muted">（含社保）</span></label><div class="ctl"><input id="fLabor" type="number" inputmode="decimal" min="0" step="any"><span class="unit">元/月</span></div></div>
+              <div class="field"><label for="fUtility">月水电燃气</label><div class="ctl"><input id="fUtility" type="number" inputmode="decimal" min="0" step="any"><span class="unit">元/月</span></div></div>
+              <div class="field span2"><label for="fOther">其他月固定 <span class="muted">（垃圾清运/杂费/宿舍等）</span></label><div class="ctl"><input id="fOther" type="number" inputmode="decimal" min="0" step="any" placeholder="没有填 0"><span class="unit">元/月</span></div></div>
+              <div class="owner-row">
+                <label class="check-item" id="ownerBox">
+                  <input type="checkbox" id="fIncludeOwner">
+                  <span class="check-box"><svg class="ic"><use href="#i-check"/></svg></span>
+                  <span class="check-txt"><b>把老板自己的工资也算进固定成本</b><span>不给自己发工资，不叫利润，只是把本该发给你的工资补贴进了店里。</span></span>
+                </label>
+                <div class="field"><label for="fOwnerSalary">老板月工资</label><div class="ctl"><input id="fOwnerSalary" type="number" inputmode="decimal" min="0" step="any"><span class="unit">元/月</span></div></div>
+              </div>
+              <div class="fsep">前期一次投入 <small>决定回本周期和现金安全垫</small></div>
+              <div class="field span2"><label for="fFitout">装修 + 设备 + 首批物料 <span class="muted">（一次性）</span></label><div class="ctl"><input id="fFitout" type="number" inputmode="decimal" min="0" step="any"><span class="unit">元</span></div></div>
+              <div class="field span2"><label for="fCushion">流动资金 <span class="muted">（备用金）</span></label><div class="ctl"><input id="fCushion" type="number" inputmode="decimal" min="0" step="any" placeholder="计划留多少"><span class="unit">元</span></div></div>
+            </div>
+            <div class="money-bar" id="moneyPreview"></div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="step-pane" data-pane="4">
+            <h3 class="pane-title"><span>04</span>签合同前，逐条核实</h3>
+            <p class="pane-sub">确认过的项才勾。没勾的项会直接扣分——工具不替你承担风险，也不替你交学费。</p>
+            <div id="checklist"></div>
+            <div class="mini-summary risk" id="riskPreview"></div>
+          </div>
+
+          <div class="wiz-foot">
+            <button type="button" class="btn btn-ghost" id="btnPrev">上一步</button>
+            <span class="wiz-progress" id="wizStepLabel">第 1 步 / 共 4 步</span>
+            <button type="button" class="btn btn-primary" id="btnNext">下一步：铺子在哪 <svg class="ic"><use href="#i-arrow"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div id="report" hidden></div>
+    </section>
+
+    <!-- ============================================================ 算账问答 -->
+    <section class="view" id="view-chat" aria-labelledby="chatTitle">
+      <div class="wiz-head">
+        <div>
+          <div class="eyebrow">本地引擎 · 即时回答</div>
+          <h2 class="page-title" id="chatTitle">算账问答</h2>
+          <p class="page-sub">直接用大白话报数，或者问选址、转让费、合同。算账由本地计算引擎完成，数字可以逐项复核。</p>
+        </div>
+      </div>
+      <div class="card chat-shell">
+        <div class="chat-head">
+          <svg class="mini-avatar" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-logo"/></svg>
+          <div>
+            <h2>开铺参谋</h2>
+            <p>离线可用 · 算账不经大模型</p>
+          </div>
+          <button class="btn btn-ghost btn-sm chat-clear" id="btnClearChat" type="button"><svg class="ic"><use href="#i-trash"/></svg> 清空</button>
+        </div>
+        <div class="chat-log" id="chatLog" aria-live="polite"></div>
+        <div class="chat-chips" id="chatChips" aria-label="快捷问题"></div>
+        <div class="chat-input">
+          <textarea id="chatInput" rows="1" placeholder="报数就能算，比如：一天卖 1500，房租 8000" aria-label="输入你想问的话"></textarea>
+          <button class="chat-send" id="chatSend" type="button" aria-label="发送"><svg class="ic"><use href="#i-send"/></svg></button>
+        </div>
+      </div>
+      <details class="acc" style="margin-top:14px">
+        <summary>高级设置：接入自己的大模型（可选，配置只存在本机浏览器）</summary>
+        <div class="llm-box">
+          <div class="field"><label for="llmEndpoint">接口地址（OpenAI 兼容 /v1/chat/completions）</label><input id="llmEndpoint" type="text" placeholder="留空 = 只用本地规则引擎" autocomplete="off"></div>
+          <div class="field"><label for="llmKey">API Key</label><input id="llmKey" type="password" placeholder="只存本机；公开部署请勿填写" autocomplete="off"></div>
+          <div class="field"><label for="llmModel">模型名</label><input id="llmModel" type="text" placeholder="如 qwen-plus / gpt-4o-mini" autocomplete="off"></div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" type="button" onclick="saveLlm()">保存并测试连通</button>
+          <button class="btn btn-ghost btn-sm" type="button" onclick="clearLlm()">清除配置</button>
+        </div>
+        <p class="llm-note">默认使用本地规则引擎，零依赖、断网可用、每次结果一致。配置大模型后，<b>本地词库没接住的问题</b>会交给模型按“开铺参谋”的顾问口吻回答；<b>所有算账数字仍由本地引擎计算</b>，模型不参与算钱。接口需允许跨域；用 file:// 直接打开页面时，浏览器可能拦截跨域请求，可改用本地 HTTP 服务打开。</p>
+      </details>
+    </section>
+
+    <!-- ============================================================ 铺子对比 -->
+    <section class="view" id="view-compare" aria-labelledby="compareTitle">
+      <div class="wiz-head">
+        <div>
+          <div class="eyebrow">同一把尺子 · 横向比</div>
+          <h2 class="page-title" id="compareTitle">铺子对比</h2>
+          <p class="page-sub">评估过的铺子都存在这里。用同一套口径横向比较，差距一目了然。记录只保存在当前浏览器。</p>
+        </div>
+        <div class="report-actions no-print">
+          <button class="btn btn-ghost btn-sm" id="btnDemoShops" type="button"><svg class="ic"><use href="#i-spark"/></svg> 载入示例铺子</button>
+          <button class="btn btn-ghost btn-sm" id="btnClearShops" type="button"><svg class="ic"><use href="#i-trash"/></svg> 清空</button>
+        </div>
+      </div>
+      <div id="compareBody"></div>
+    </section>
+
+    <!-- ============================================================ 开店指南 -->
+    <section class="view" id="view-guide" aria-labelledby="guideTitle">
+      <div class="wiz-head">
+        <div>
+          <div class="eyebrow">经验速查</div>
+          <h2 class="page-title" id="guideTitle">开店指南</h2>
+          <p class="page-sub">适配表、选址铁律、数客流方法、避坑词典和常见提醒。都是能直接用的经验办法。</p>
+        </div>
+      </div>
+      <nav class="guide-nav" aria-label="指南分区">
+        <button type="button" onclick="jumpTo('g-matrix')">适配表</button>
+        <button type="button" onclick="jumpTo('g-rules')">选址铁律 <i>10</i></button>
+        <button type="button" onclick="jumpTo('g-cap')">数客流</button>
+        <button type="button" onclick="jumpTo('g-dict')">避坑词典 <i>14</i></button>
+        <button type="button" onclick="jumpTo('g-quotes')">开店提醒</button>
+      </nav>
+      <div class="card gcard" id="g-matrix">
+        <div class="section-head">
+          <div>
+            <h2>业态 × 商圈 适配表</h2>
+            <p>8 大业态 × 7 类商圈的经验评分（满分 100）。点任意格子，带着这组配置去评估。</p>
+          </div>
+          <span class="pill pill-cyan">点格子 → 带配置去评估</span>
+        </div>
+        <div class="scroll-hint">← 左右滑动查看全部 7 类商圈 →</div>
+        <div class="matrix-wrap"><table class="matrix" id="matrixTable"></table></div>
+        <div class="legend">
+          <span><i style="background:#1E8A5B"></i>≥ 85 推荐</span>
+          <span><i style="background:#3B7EA8"></i>70–84 可行</span>
+          <span><i style="background:#C9971F"></i>55–69 谨慎</span>
+          <span><i style="background:#C2473B"></i>&lt; 55 别碰</span>
+          <span class="muted">矩阵为经验打分，不是行业标准。</span>
+        </div>
+      </div>
+      <div class="card gcard" id="g-rules" style="margin-top:16px">
+        <div class="section-head"><div><h2>10 条选址铁律</h2><p>背下来，至少能帮你少亏一次转让费。</p></div></div>
+        <div class="rules" id="guideRules"></div>
+      </div>
+      <div class="card gcard" id="g-cap" style="margin-top:16px">
+        <div class="section-head"><div><h2>数客流方法 &amp; 进店率参考</h2><p>别信“人流如织”，信自己数出来的数。</p></div></div>
+        <div class="scroll-hint">← 左右滑动看全表 →</div>
+        <div class="tbl-wrap"><table class="cap-tbl" id="captureTable"></table></div>
+      </div>
+      <div class="card gcard" id="g-dict" style="margin-top:16px">
+        <div class="section-head"><div><h2>避坑词典</h2><p>中介和招商最爱含糊其辞的词，翻译成人话。</p></div></div>
+        <div class="dict-list" id="guideDict"></div>
+      </div>
+      <div class="card gcard" id="g-quotes" style="margin-top:16px">
+        <div class="section-head"><div><h2>开店提醒</h2><p>不好听，但保值。</p></div></div>
+        <div class="quotes" id="guideQuotes"></div>
+      </div>
+    </section>
+
+    <footer class="site-foot">
+      <b>开铺参谋</b>　|　餐饮选址与算账工具 · 零依赖单文件网页，数据只保存在当前浏览器<br>
+      所有评分、阈值、进店率与默认值均为经验假设，不是行业标准，也不构成投资或收益承诺；签约前请以产权证明、合同原件、实测客流和真实流水为准。<br>
+      算账口径公开透明：固定成本 ÷ 毛利率 = 保本线；所有数字由本地引擎计算，不交给模型。
+    </footer>
+  </main>
+
+  <!-- ============ 移动底部导航 ============ -->
+  <nav class="tabbar" aria-label="底部导航">
+    <a href="#/home" data-nav="home"><svg class="ic"><use href="#i-home"/></svg>首页</a>
+    <a href="#/checkup" data-nav="checkup"><svg class="ic"><use href="#i-pin"/></svg>评估</a>
+    <a href="#/chat" data-nav="chat"><svg class="ic"><use href="#i-chat"/></svg>问答</a>
+    <a href="#/compare" data-nav="compare"><svg class="ic"><use href="#i-bars"/></svg>对比<span class="tab-badge" id="tabBadge">0</span></a>
+    <a href="#/guide" data-nav="guide"><svg class="ic"><use href="#i-book"/></svg>指南</a>
+  </nav>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================================
+ * 一、数据常量：业态、商圈、位置、城市、避坑清单、铁律、词典、语录、话题
+ *    所有数值均为「经验假设 / 演示默认值」，不是行业标准。
+ * ========================================================================== */
+const CATEGORIES = {
+  milktea: { name:'奶茶饮品', icon:'🧋', tagline:'毛利高 · 卷王之王', kw:['奶茶','饮品','茶饮','果茶','柠檬茶'],
+    ticket:15, margin:58, area:24, width:3.6, fitout:130000, labor:7000, utility:2800, startup:200000,
+    fit:{school:95, office:70, community:68, mall:85, street:88, transit:78, night:80},
+    fitNote:'学校、步行街、商场是主战场；一条街 8 家同行是常态，没差异化就是给房东和加盟商打工。',
+    pit:'加盟费、原料绑定、设备溢价，先把这三笔账算清；别信“回本只要 3 个月”。' },
+  coffee: { name:'咖啡烘焙', icon:'☕', tagline:'客单高 · 慢生意', kw:['咖啡','烘焙','面包','蛋糕','甜品'],
+    ticket:32, margin:65, area:60, width:4.5, fitout:260000, labor:12000, utility:4500, startup:380000,
+    fit:{school:55, office:92, community:70, mall:78, street:82, transit:60, night:50},
+    fitNote:'写字楼是咖啡的粮仓；社区靠熟客慢慢养，商场拼品牌和位置，学校和夜市别硬凑。',
+    pit:'精品咖啡的设备是个无底洞，先想清楚谁来天天喝。' },
+  fastfood: { name:'快餐简餐', icon:'🍱', tagline:'刚需高频 · 拼效率', kw:['快餐','简餐','盖饭','便当','汉堡','炸鸡','轻食'],
+    ticket:22, margin:60, area:45, width:4, fitout:120000, labor:10000, utility:3500, startup:180000,
+    fit:{school:82, office:95, community:80, mall:72, street:70, transit:80, night:62},
+    fitNote:'写字楼午餐刚需，拼的是出餐速度和复购；商场美食广场看着热闹，租金和竞争一起咬人。',
+    pit:'外卖平台抽佣 18%–25%，别拿堂食毛利去算外卖的账。' },
+  noodle: { name:'面馆粉面', icon:'🍜', tagline:'复购稳 · 靠口味', kw:['面馆','面条','拉面','牛肉面','米粉','粉面','螺蛳粉','米线','馄饨','饺子'],
+    ticket:18, margin:58, area:40, width:3.8, fitout:90000, labor:9000, utility:3000, startup:140000,
+    fit:{school:85, office:90, community:90, mall:65, street:68, transit:72, night:78},
+    fitNote:'社区和写字楼的复购最稳；商场租金高，15–20 元的客单很难扛住。',
+    pit:'口味是 1，位置是后面的 0；但没位置，1 也白搭。' },
+  breakfast: { name:'早餐小吃', icon:'🥟', tagline:'起早贪黑 · 现金流好', kw:['早餐','早点','包子','油条','煎饼','粥','豆浆'],
+    ticket:9, margin:56, area:25, width:3.5, fitout:60000, labor:8000, utility:2000, startup:90000,
+    fit:{school:72, office:82, community:95, mall:35, street:65, transit:90, night:30},
+    fitNote:'社区门口和通勤枢纽是早餐的命；商场开门太晚，夜市和早餐压根不是一个作息。',
+    pit:'赚的是辛苦钱：凌晨三四点起床，先问自己扛不扛得住。' },
+  hotpot: { name:'火锅烧烤', icon:'🔥', tagline:'重投入 · 强社交', kw:['火锅','烧烤','烤肉','串串','麻辣烫','烤鱼','小龙虾'],
+    ticket:85, margin:58, area:180, width:6, fitout:400000, labor:32000, utility:9000, startup:650000,
+    fit:{school:45, office:60, community:78, mall:85, street:82, transit:40, night:92},
+    fitNote:'夜市、商场、社区是主场；交通枢纽没人坐下来吃火锅，学校周边学生撑不起客单。',
+    pit:'排烟、消防、明火、邻里投诉，四道关先过；重装修回本慢，别把现金流全砸进去。' },
+  dinner: { name:'正餐家常菜', icon:'🍲', tagline:'重人工 · 靠复购', kw:['正餐','家常菜','中餐','炒菜','川菜','湘菜','饭店','餐厅'],
+    ticket:65, margin:55, area:150, width:5.5, fitout:300000, labor:28000, utility:8000, startup:500000,
+    fit:{school:50, office:68, community:88, mall:80, street:78, transit:40, night:70},
+    fitNote:'社区家庭聚餐和宴请是基本盘；商场能聚客，但租金和人工双高。',
+    pit:'厨师一走，味道就塌。配方和班底没稳住之前，别急着开店。' },
+  snack: { name:'卤味熟食', icon:'🍗', tagline:'小档口 · 轻投入', kw:['卤味','熟食','卤菜','鸭脖','凉菜','烧腊'],
+    ticket:22, margin:48, area:12, width:2.8, fitout:50000, labor:6000, utility:1800, startup:80000,
+    fit:{school:78, office:60, community:95, mall:55, street:85, transit:72, night:90},
+    fitNote:'社区下班顺手买 + 夜市下酒，是最稳的两个场景；商场租金高，低客单扛不住。',
+    pit:'复购全靠味道和卫生，一次吃坏肚子，整条街都知道。' }
+};
+
+const DISTRICTS = {
+  school:    { name:'学校周边',   icon:'🎓', capture:0.030, trait:'客流集中在上下学 30 分钟，寒暑假直接腰斩', rentAdvice:'租金要按 10 个月有效经营倒推，别拿 12 个月的流水去签 12 个月的租约' },
+  office:    { name:'写字楼/园区', icon:'🏢', capture:0.025, trait:'工作日中午一波高峰，周末和节假日几乎归零', rentAdvice:'只做工作日生意的店，租金要按 22 天/月去倒推' },
+  community: { name:'社区底商',   icon:'🏘️', capture:0.020, trait:'早晚高峰稳定、复购靠熟客，做的是街坊生意', rentAdvice:'适合长线养熟客；别信“入住率 100%”，晚上来数亮灯' },
+  mall:      { name:'商场购物中心', icon:'🛍️', capture:0.060, trait:'客流大但归商场管，楼层、动线、朝向决定生死', rentAdvice:'问清扣点、保底、物业、活动分摊，别只看表面租金' },
+  street:    { name:'步行街/景区', icon:'🏮', capture:0.035, trait:'游客冲动消费多、复购低，旺季很旺、淡季很淡', rentAdvice:'客流按淡旺季加权，别拿黄金周的流水去算全年' },
+  transit:   { name:'交通枢纽',   icon:'🚇', capture:0.020, trait:'赶时间、即买即走，早晚高峰就是全部', rentAdvice:'客流大但停留短，出餐必须比顾客的耐心快' },
+  night:     { name:'夜市/大排档街', icon:'🌙', capture:0.045, trait:'白天没人、晚上爆满，做的是夜宵和社交', rentAdvice:'注意噪音、油烟和居民投诉；营业时段和租金都要按夜算' }
+};
+
+const DIST_KW = {
+  school:['学校','大学','中学','小学','校园','学院'],
+  office:['写字楼','办公','园区','产业园','白领','cbd'],
+  community:['社区','小区','居民','楼下'],
+  mall:['商场','购物中心','万达','综合体','购物广场'],
+  street:['步行街','景区','老街','古镇','旅游'],
+  transit:['地铁','车站','高铁','枢纽','机场','火车站'],
+  night:['夜市','夜宵','大排档','宵夜','小吃街']
+};
+
+/* 位置系数：用来修正“门前客流”到“有效客流”的折损，经验值 */
+const POSITIONS = {
+  street:   { name:'临街一层（开门见街）', factor:1.0,  note:'最贵也最实在：开门就是街，客流不用猜' },
+  mall:     { name:'商场 / 购物中心内铺', factor:0.8,  note:'客流归商场管，动线偏一点就打八折' },
+  basement: { name:'负一层 / 地下商业', factor:0.55, note:'除非地铁直连，否则先按五五折算' },
+  upper:    { name:'二楼及以上', factor:0.45, note:'没有强目的性，别轻易上二楼' },
+  alley:    { name:'内街 / 深巷', factor:0.5, note:'省下的租金，往往要用命去换' }
+};
+const POSITION_ORDER = ['street','mall','basement','upper','alley'];
+
+const CITIES = {
+  tier1: { name:'一线城市', mult:1.35 },
+  new1:  { name:'新一线',   mult:1.15 },
+  tier2: { name:'二线',     mult:1.0 },
+  tier3: { name:'三线及以下', mult:0.85 }
+};
+const CITY_ORDER = ['tier1','new1','tier2','tier3'];
+
+/* 13 项签约前避坑核实：fatal 致命 / important 重要 / minor 提醒 */
+const CHECKLIST = [
+  { id:'deed',     level:'fatal',     title:'见过房产证/不动产权证原件，出租方就是产权人', why:'不是产权人的“房东”，随时可能让你卷铺盖。' },
+  { id:'sublet',   level:'fatal',     title:'确认不是二房东加价转租，或已拿到房东书面同意', why:'没有房东签字的转租，转让费随时打水漂。' },
+  { id:'license',  level:'fatal',     title:'确认房屋性质能办下《食品经营许可证》', why:'住宅性质、违建、临时建筑一律办不了证。' },
+  { id:'exhaust',  level:'fatal',     title:'排烟、上下水、电容满足你的业态', why:'居民楼下禁重油烟；增容要物业和供电局点头。' },
+  { id:'contract', level:'fatal',     title:'租期 ≥ 2 年，写明续租权和租金涨幅上限', why:'一年一签，你装修回本了房东就涨租。' },
+  { id:'demolish', level:'fatal',     title:'向街道/周边商户核实过拆迁、修路、整治计划', why:'围挡一立，客流归零，合同还作数。' },
+  { id:'flow',     level:'important', title:'工作日、周末各 3 个时段亲自数过客流', why:'“人流如织”是招商的词，不是你的数。' },
+  { id:'stakeout', level:'important', title:'蹲点看过同类店的进店、出餐和外卖月售', why:'排队可能是演的，外卖月售和出餐速度演不了。' },
+  { id:'history',  level:'important', title:'问过周边 3 家店：这铺子换过几任老板、为什么走', why:'铺子的黑历史，只有邻居最清楚。' },
+  { id:'rush',     level:'important', title:'没有“今天不定就没了”的逼单，转让理由说得清', why:'催你交定金的，十有八九是怕你多想两天。' },
+  { id:'deposit',  level:'minor',     title:'押金、押付方式、水电燃气余额写进交接单', why:'口头说“放心”的，最后都容易扯皮。' },
+  { id:'foreign',  level:'minor',     title:'问过物业/街道：外摆、招牌、垃圾清运、噪音的限制', why:'开业后才发现招牌不能挂、门口不能摆，很常见。' },
+  { id:'campaign', level:'minor',     title:'打听过周边 3 个月内的施工、活动、竞品开业计划', why:'隔壁下月开一家同品类大店，你的客流会被切走一块。' }
+];
+const LEVEL_NAME = { fatal:'致命项', important:'重要项', minor:'提醒项' };
+
+const GRADES = {
+  green:  { key:'green',  label:'绿灯 · 可以推进', color:'#1E8E5E' },
+  yellow: { key:'yellow', label:'黄灯 · 压价再谈', color:'#A8750F' },
+  orange: { key:'orange', label:'橙灯 · 风险偏高', color:'#BF5F1C' },
+  red:    { key:'red',    label:'红灯 · 建议放弃', color:'#BF4337' }
+};
+
+const RULES = [
+  { title:'租金红线：月租 ≤ 预估月营业额的 15%', body:'15% 是健康线，20% 是红线。超过 20%，你不是在创业，是在给房东打工。' },
+  { title:'客流自己数，别信“人流如织”', body:'工作日、周末分开，早/中/晚各 3 个时段，每次数 10 分钟。数完再乘 60，才是全天。' },
+  { title:'蹲点同级店，连蹲 3 天', body:'看进店率、出餐速度、外卖月售。排队可能是演的，外卖月售和出餐速度演不了。' },
+  { title:'宁要贵 2 万的好铺，不要便宜 2 万的死角', body:'省下的租金，迟早要用命去还：死角没客流，再便宜也是贵。' },
+  { title:'合同至少签 2 年，写清四件事', body:'租金与涨幅上限、优先续租权、转让/转租条款、房东违约赔偿。转让费必须让房东签字确认。' },
+  { title:'证照和排烟先行，再谈租金', body:'先问能不能办《食品经营许可证》、能不能明火、让不让排烟。办不了证，租金再便宜都是白扔。' },
+  { title:'回本超过 18 个月，趁早换铺或换品类', body:'重装修、重设备、重人工的“三高”小店，新手别碰；回本线越长，你扛的风险越大。' },
+  { title:'流动资金至少留 3 个月固定成本', body:'理想是 6 个月。开业前三个月别指望它赚钱，先让它活着。' },
+  { title:'加盟“包选址”要自己复核', body:'对方赚的是加盟费和设备溢价，你赔的是真金白银。偷偷去三家同品牌门店蹲一天。' },
+  { title:'看到“旺铺急转、今天定金”，先退三步', body:'真旺的铺子轮不到陌生人来接。催你交钱的，多半是急着脱手。' }
+];
+
+const GLOSSARY = [
+  { term:'转让费 / 顶手费', def:'接盘上一家店要付给上家的钱，不含房租。常见 3–15 万，位置越好越贵。务必让房东书面确认转租并写清转让费包含什么（设备、装修、押金）。' },
+  { term:'二房东', def:'从原房东手里整租下来、再加价转租的人。合同、押金、涨租、收回铺面处处是坑。必须见到产权证原件 + 原房东书面同意转租，最好直接与产权人签或签三方协议。' },
+  { term:'押二付六', def:'一次交两个月押金、六个月租金。加上装修、设备、转让费，这才是你的真实启动资金，不是“一个月房租就能开张”。' },
+  { term:'保本线', def:'一天（或一个月）要卖多少钱才不亏。= 固定成本 ÷ 毛利率。固定成本包括房租、物业、人工、水电、其他杂费（以及老板自己的工资）。' },
+  { term:'租售比 / 租金占比', def:'月租金 ÷ 月营业额。小店健康线 ≤ 15%，红线 20%。超过 20%，基本是在替房东打工。' },
+  { term:'坪效', def:'每平方米每月（或每天）产出的营业额。用来看“面积是不是浪费”：面积越大、租金越高，坪效压力越大。' },
+  { term:'人效', def:'人均月产出营业额。小店一般做到 2.5 万–3 万/人/月才算健康（经验值）。低于这个数，先查排班和动线。' },
+  { term:'进店率', def:'进店人数 ÷ 门前路过人数。街铺常见 2%–5%，商场 5%–10%（经验值，随业态和时段波动）。算预估营业额时，它比“客流”更关键。' },
+  { term:'金角银边草肚皮', def:'街铺选址口诀：拐角最好（金角），沿街次之（银边），中间最差（草肚皮）。本工具用“位置系数”把这句话量化。' },
+  { term:'明火 / 排烟', def:'能否用燃气灶、油烟往哪里排。居民楼下、商场高层限制多，火锅烧烤炒菜炸物等重油烟业态必须先落实烟道和排放，再谈租金。' },
+  { term:'三相电', def:'380V 动力电。烤箱、大功率制冰机、中央空调、大型灶具常需要它；增容要找物业和供电局，费用和周期都不小。' },
+  { term:'食品经营许可证', def:'餐饮必备证照。房屋性质、面积、布局、上下水、排烟不达标都办不下来。签合同前先拿户型图去市场监管所问清楚。' },
+  { term:'空转率', def:'一条街空铺/转租铺的占比。空转率高 = 商圈在走下坡，别听招商说“整体升级、马上旺”。' },
+  { term:'旺铺转让', def:'九成是“撑不下去了”的体面说法。追问三个问题：上一家做什么、干了多久、为什么走。答含糊的，转身就走。' }
+];
+
+const QUOTES = [
+  '旺铺会转让？旺铺只会转给你。',
+  '你以为是抄底，其实是接盘。',
+  '一天卖 3000 你就敢算利润？账不是这么算的。',
+  '租金超过营业额 20%，你不是老板，是给房东打工的。',
+  '加盟商说包选址？他包的是你的加盟费。',
+  '开业三天排队，不代表能活三个月。',
+  '省下的转让费，最后都会变成学费。',
+  '位置不对，努力白费；位置对了，也得会算账。',
+  '开店不是赌命，是先算最坏，再想最好。'
+];
+
+const TOPICS = [
+  { key:'transfer', kw:['转让费','旺铺','急转','顶手费','转店','接手'],
+    html:'<p><b>转让费的本质，是替上一家交学费。</b>常见 3–15 万，签之前问三句：</p><p>① 原始合同还剩几年？你接的是剩余租期，不是重新签五年。<br>② 房东书面同意转租吗？没有房东签字，转让费随时打水漂。<br>③ 上一家干了多久、为什么走？问周边三家店，比听中介十句都管用。</p><p>再把转让费摊进回本账：转让费 ÷ 预估月净利 = 你要多干几个月。签字时让房东在场，三方协议写清转让费包含什么（设备、装修、押金）。</p>' },
+  { key:'sublet', kw:['二房东','转租'],
+    html:'<p><b>二房东 = 从原房东手里整租下来、再加价转租的人。</b>不是不能签，是必须过三关：</p><p>① 见到房产证原件，确认产权人是谁；<br>② 拿到产权人<b>书面同意转租</b>的文件；<br>③ 最好直接跟产权人签，或签三方协议，租金直接打给产权人。</p><p>二房东跑路、原房东收铺，你的装修和转让费全打水漂——这种故事，每年都能听到十几遍。</p>' },
+  { key:'contract', kw:['合同','续租','涨租','押金','违约','签几年','签多久'],
+    html:'<p><b>合同至少签 2 年，理想 3–5 年，写清四件事：</b></p><p>① 租金和涨幅上限（比如每年不超过 5%）；<br>② 优先续租权；<br>③ 转让 / 转租条款（以后不想干了能不能转）；<br>④ 房东违约的赔偿，以及押金怎么退、多久退。</p><p>口头承诺写进合同才算数。签字前把“拆迁、修路、涨租、收回自用”的违约条款逐字看一遍——尤其是“因政府规划原因提前解约不赔装修”这种话。</p>' },
+  { key:'exhaust', kw:['排烟','油烟','明火','燃气','环保'],
+    html:'<p><b>重油烟业态（火锅、烧烤、炒菜、炸物）先看三样：</b></p><p>① 有没有专用烟道、能不能高空排放；<br>② 能不能用明火 / 燃气，燃气开户和增容要多久；<br>③ 楼上和隔壁邻居同不同意。</p><p>居民楼下开重油烟，投诉一次就得停业整改。别等装修完了才发现烟排不出去——那时候租金已经交了。</p>' },
+  { key:'license', kw:['证照','执照','许可证','办证','食品经营'],
+    html:'<p><b>先拿户型图去市场监管所问：这个地址、这个面积、这个布局，能不能办《食品经营许可证》。</b></p><p>住宅性质、违建、临时建筑、面积不达标、上下水不满足，一律办不了。办不了证，租金再便宜都是白扔，还要搭上装修和转让费。</p><p>顺便问一句：能不能做外卖（有些地址只能做堂食或只能做外带）。</p>' },
+  { key:'franchise', kw:['加盟','品牌方','快招','连锁'],
+    html:'<p><b>“包选址、包运营、包回本”的快招品牌，赚的是你的加盟费和设备原料溢价。</b></p><p>加盟前算清三笔：加盟费 + 保证金、设备与原料溢价、抽成 / 管理费。再去三家同品牌门店（直营或加盟）蹲一天，看真实流水和外卖月售——别只看总部带你参观的“样板店”。</p><p>选址这事儿，品牌方说包，最后签字的还是你。自己不懂算账，谁包都没用。</p>' },
+  { key:'delivery', kw:['外卖','美团','饿了么','抽成','抽佣','佣金'],
+    html:'<p><b>外卖不是救命稻草，是另一门生意。</b>平台抽佣 18%–25%，加上满减补贴、包装费、配送费，外卖毛利比堂食薄一大截。</p><p>要做外卖，单独算一笔账：单均收入 − 食材 − 包装 − 平台佣金 − 推广费 = 还剩多少？如果每单只剩两三块，靠的是单量；单量又靠推广费，最后可能“卖得越多亏得越多”。</p><p>先把堂食模型算赢，再拿外卖做增量。</p>' },
+  { key:'flow', kw:['数客流','数人流','怎么数','蹲点','客流怎么','人流怎么','怎么算客流'],
+    html:'<p><b>数客流方法：</b>工作日、周末分开，各挑早 / 中 / 晚 3 个时段，每次站门口数 10 分钟，记路过人数。</p><p>10 分钟人数 × 6 = 每小时，× 10 小时（有效营业时长）= 全天估算。再蹲对面同类店，数真正进去的人——<b>进店率 = 进店人数 ÷ 路过人数</b>。</p><p>连数 3 天再下结论。用“10 分钟换算法”的时候，注意把车流、对面马路的人流刨掉，只数你这侧能走进店的人。</p>' },
+  { key:'rentratio', kw:['租金占比','房租占比','租金多少','房租多少','租金占','房租占','租金比例','房租比例','租金合理'],
+    html:'<p><b>租金占营业额的健康线是 ≤ 15%，20% 是红线。</b>算法：月租 ÷ 预估月营业额（有真实流水就用真实流水）。</p><p>超过 20%，你就是在给房东打工；25% 以上，基本可以判定“位置不配这个租金”，要么砍租，要么换铺。</p><p>注意：只做工作日生意的写字楼店，租金要按 22 天/月去倒推，别拿 30 天摊。</p>' },
+  { key:'payback', kw:['回本','多久回本','回本周期','几个月回本'],
+    html:'<p><b>回本周期 =（转让费 + 装修设备）÷ 预估月净利。</b></p><p>小店 12–18 个月算正常；超过 18 个月就是重投入，回本前你先得扛住房租、人工和淡季。低于 8 个月也别高兴太早——很多“回本快”是用“不给自己发工资”算出来的。</p><p>回本账里别漏了流动资金：至少留 3 个月固定成本，开业前三个月别指望它赚钱。</p>' },
+  { key:'budget', kw:['启动资金','多少钱能开','多少钱能开店','预算多少','钱怎么分','资金怎么分'],
+    html:'<p><b>预算先分三份：</b>① 一次性投入（转让费 + 装修设备 + 首批物料）；② 3–6 个月固定成本当流动资金；③ 备用金。</p><p>很多人把钱全砸进装修，开业第二个月就断粮。预算紧就先做小档口、轻装修、少人工，先活下来再谈升级。</p><p>报个总预算（比如“预算 15 万”），可以看看能碰什么业态。</p>' },
+  { key:'newbie', kw:['新手','小白','第一次开店','没经验','第一次创业'],
+    html:'<p><b>新手最容易犯的三个错：</b>① 看别人排队，就觉得自己也行；② 把“营业额”当“利润”；③ 先装修，后想客流。</p><p>正确顺序是反的：先蹲点数人流 → 算保本线 → 谈租金 → 再定装修预算。前两步不花钱，却能帮你省掉十几万学费。</p><p>把「选址评估」做完，再签任何东西。</p>' },
+  { key:'partner', kw:['合伙','合伙人','股份','入股'],
+    html:'<p><b>合伙先小人后君子，五件事白纸黑字写进协议：</b>出资比例、分工、决策权（听谁的）、分红方式、退出机制（想退怎么算）。</p><p>“都是兄弟”这四个字，是餐饮合伙散伙的第一大原因。先把最坏的情况写清楚，再谈一起发财。</p>' }
+];
+
+/* 示例铺子（演示 & 对比用）：A 是能冲/能谈的，B 是典型“看着热闹其实亏”的 */
+const DEMO_SHOPS = [
+  { id:'demo-1', name:'示例 · 学府路 12 号（奶茶）', createdAt:'2026-12-20T10:00:00.000Z',
+    input:{ category:'milktea', city:'new1', district:'school', position:'street', name:'示例 · 学府路 12 号（奶茶）',
+      area:22, width:3.6, rent:6800, property:300, transfer:50000, competitors:4, weekdayFlow:2600, weekendFlow:4200,
+      price:18, margin:60, labor:6800, utility:2600, other:500, fitout:120000, cushion:60000, ownerSalary:6000, includeOwner:false,
+      checks:['deed','sublet','license','exhaust','contract','demolish','flow','stakeout','history','rush'] } },
+  { id:'demo-2', name:'示例 · 万达金街 B1（火锅）', createdAt:'2026-12-21T10:00:00.000Z',
+    input:{ category:'hotpot', city:'new1', district:'mall', position:'mall', name:'示例 · 万达金街 B1（火锅）',
+      area:190, width:5, rent:26000, property:3000, transfer:120000, competitors:9, weekdayFlow:900, weekendFlow:1500,
+      price:85, margin:56, labor:30000, utility:9000, other:2000, fitout:420000, cushion:80000, ownerSalary:10000, includeOwner:true,
+      checks:['flow','stakeout','rush','deposit'] } }
+];
+
+/* ============================================================================
+ * 二、通用小工具
+ * ========================================================================== */
+function clamp(n, lo, hi){ return Math.min(hi, Math.max(lo, n)); }
+function toNum(v){ const n = Number(v); return isFinite(n) ? n : 0; }
+function fmtInt(n){
+  if(n === null || n === undefined || !isFinite(n)) return '—';
+  const v = Math.round(n);
+  return (v < 0 ? '-' : '') + String(Math.abs(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+function fmtMoney(n){ if(n === Infinity) return '∞'; if(!isFinite(n)) return '—'; return (n < 0 ? '-¥' : '¥') + fmtInt(Math.abs(n)); }
+function signedMoney(n){ if(!isFinite(n)) return '—'; const s = n > 0 ? '+' : (n < 0 ? '-' : ''); return s + '¥' + fmtInt(Math.abs(n)); }
+function fmt1(n){ if(!isFinite(n)) return '—'; return (Math.round(n * 10) / 10).toFixed(1).replace(/\.0$/, ''); }
+function fmt2(n){ if(!isFinite(n)) return '—'; return (Math.round(n * 100) / 100).toFixed(2); }
+function fmtWan(n){ const w = Math.round(n / 1000) / 10; return String(w).replace(/\.0$/, '') + ' 万'; }
+function escapeHtml(s){
+  return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+/* 分段线性插值：给定若干 [x, y] 锚点，超出两端取端点值 */
+function piece(x, pts){
+  if(x === Infinity) return pts[pts.length - 1][1];
+  if(!isFinite(x)) return pts[0][1];
+  if(x <= pts[0][0]) return pts[0][1];
+  for(let i = 1; i < pts.length; i++){
+    if(x <= pts[i][0]){
+      const x0 = pts[i-1][0], y0 = pts[i-1][1], x1 = pts[i][0], y1 = pts[i][1];
+      return y0 + (y1 - y0) * (x - x0) / (x1 - x0);
+    }
+  }
+  return pts[pts.length - 1][1];
+}
+
+/* ============================================================================
+ * 三、选址评分引擎（纯函数、确定性、可复核）
+ *    v1.0 权重：客流 25 / 租金 20 / 竞争 15 / 适配 20 / 投入与成本 20，再减风险扣分。
+ *    封顶规则：预估月亏 → 总分 ≤ 45 且红灯；致命项未核实 ≥2 → ≤ 64；≥4 → ≤ 45。
+ * ========================================================================== */
+function computeAssessment(input, skipWhatIf){
+  const raw = input || {};
+  const i = {
+    category: CATEGORIES[raw.category] ? raw.category : 'milktea',
+    city: CITIES[raw.city] ? raw.city : 'tier2',
+    district: DISTRICTS[raw.district] ? raw.district : 'community',
+    position: POSITIONS[raw.position] ? raw.position : 'street',
+    name: String(raw.name || '').slice(0, 60),
+    area: toNum(raw.area), width: toNum(raw.width),
+    rent: toNum(raw.rent), property: toNum(raw.property), transfer: toNum(raw.transfer),
+    competitors: Math.max(0, Math.round(toNum(raw.competitors))),
+    weekdayFlow: toNum(raw.weekdayFlow), weekendFlow: toNum(raw.weekendFlow),
+    price: toNum(raw.price), margin: toNum(raw.margin), labor: toNum(raw.labor), utility: toNum(raw.utility), other: toNum(raw.other),
+    fitout: toNum(raw.fitout), cushion: toNum(raw.cushion), ownerSalary: toNum(raw.ownerSalary), includeOwner: !!raw.includeOwner,
+    checks: Array.isArray(raw.checks) ? raw.checks.slice() : []
+  };
+  const cat = CATEGORIES[i.category], dist = DISTRICTS[i.district], pos = POSITIONS[i.position];
+  const marginRaw = clamp(i.margin, 0, 100);
+  const margin = marginRaw / 100;
+  const price = i.price;
+  const rent = i.rent, property = i.property, labor = i.labor, utility = i.utility, other = i.other;
+  const ownerCost = i.includeOwner ? i.ownerSalary : 0;
+
+  /* ---- 1. 固定成本与保本线 ---- */
+  const monthlyFixed = rent + property + labor + utility + other + ownerCost;
+  const dailyFixed = monthlyFixed / 30;
+  const breakevenMonth = margin > 0 ? monthlyFixed / margin : Infinity;
+  const breakevenDay = breakevenMonth / 30;
+  const breakevenOrders = price > 0 && isFinite(breakevenDay) ? Math.ceil(breakevenDay / price) : Infinity;
+
+  /* ---- 2. 客流 → 预估营业额 ---- */
+  const weightedFlow = i.weekdayFlow * 5 / 7 + i.weekendFlow * 2 / 7;   // 工作日/周末加权
+  const positionFactor = pos.factor;
+  const adjustedFlow = weightedFlow * positionFactor;                   // 位置折损后的有效客流
+  const capture = dist.capture;                                         // 经验进店率
+  const estDailyOrders = adjustedFlow * capture;
+  const estDailyRev = estDailyOrders * price;
+  const estMonthRev = estDailyRev * 30;
+  const estMonthGross = estMonthRev * margin;
+  const estMonthProfit = estMonthGross - monthlyFixed;
+  const totalInvest = i.transfer + i.fitout;
+  const paybackMonths = estMonthProfit > 0 ? totalInvest / estMonthProfit : Infinity;
+  const rentRatio = estMonthRev > 0 ? rent / estMonthRev : Infinity;
+  const laborRatio = estMonthRev > 0 ? (labor + ownerCost) / estMonthRev : Infinity;
+  const cushionMonths = monthlyFixed > 0 ? i.cushion / monthlyFixed : 0;
+  const cover = breakevenDay > 0 ? estDailyRev / breakevenDay : Infinity;
+
+  /* ---- 3. 情景测算：保守 0.7× / 基准 1× / 乐观 1.3× 进店率 ---- */
+  function scenario(mult){
+    const dayRev = estDailyRev * mult;
+    const monRev = dayRev * 30;
+    const profit = monRev * margin - monthlyFixed;
+    return { mult, dayRev, monRev, orders: price > 0 ? Math.round(dayRev / price) : 0, profit, payback: profit > 0 ? totalInvest / profit : Infinity };
+  }
+  const scenarios = { low: scenario(0.7), base: scenario(1), high: scenario(1.3) };
+
+  /* ---- 4. 避坑核实 → 风险扣分 ---- */
+  const done = {};
+  i.checks.forEach(id => { done[id] = true; });
+  const missing = CHECKLIST.filter(c => !done[c.id]);
+  const fatalMissing = missing.filter(c => c.level === 'fatal');
+  const importantMissing = missing.filter(c => c.level === 'important');
+  const minorMissing = missing.filter(c => c.level === 'minor');
+  const rawPenalty = fatalMissing.length * 5 + importantMissing.length * 3 + minorMissing.length * 1;
+  const penaltyPoints = Math.min(30, rawPenalty);
+
+  /* ---- 5. 五大维度打分（0–100） ---- */
+  const sFlow = clamp(Math.round(piece(cover, [[0,0],[0.5,12],[0.8,38],[1.0,55],[1.2,68],[1.5,84],[2.0,96],[2.6,100]])), 0, 100);
+
+  const rentPct = isFinite(rentRatio) ? rentRatio * 100 : 100;
+  const sRent = clamp(Math.round(piece(rentPct, [[0,100],[10,100],[15,85],[20,65],[25,45],[35,20],[50,5],[80,0]])), 0, 100);
+
+  let sComp;
+  if(i.competitors <= 0) sComp = 90;
+  else if(i.competitors === 1) sComp = 95;
+  else sComp = clamp(Math.round(piece(i.competitors, [[2,90],[5,68],[8,48],[12,20],[15,8],[25,0]])), 0, 100);
+
+  const fitScore = (cat.fit[i.district] !== undefined) ? cat.fit[i.district] : 60;
+
+  const laborPct = isFinite(laborRatio) ? laborRatio * 100 : 100;
+  const sLabor = clamp(piece(laborPct, [[8,100],[12,100],[18,85],[25,60],[32,35],[40,10],[55,0]]), 0, 100);
+  const sPayback = estMonthProfit <= 0 ? 0 : clamp(piece(paybackMonths, [[6,100],[8,100],[12,90],[18,65],[24,40],[30,25],[36,15],[48,5],[60,0]]), 0, 100);
+  const sCushion = clamp(piece(cushionMonths, [[0.5,5],[1,20],[2,45],[3,65],[4,80],[6,100]]), 0, 100);
+  const sCost = clamp(Math.round(0.40 * sLabor + 0.45 * sPayback + 0.15 * sCushion), 0, 100);
+
+  let total = Math.round(0.25 * sFlow + 0.20 * sRent + 0.15 * sComp + 0.20 * fitScore + 0.20 * sCost - penaltyPoints);
+  total = clamp(total, 0, 100);
+
+  /* ---- 6. 封顶规则（可解释的“一票否决”） ---- */
+  if(estMonthProfit <= 0 && total > 45) total = 45;
+  if(fatalMissing.length >= 2 && total > 64) total = 64;
+  if(fatalMissing.length >= 4 && total > 45) total = 45;
+
+  let gradeKey;
+  if(estMonthProfit <= 0) gradeKey = 'red';
+  else if(total >= 80) gradeKey = 'green';
+  else if(total >= 65) gradeKey = 'yellow';
+  else if(total >= 50) gradeKey = 'orange';
+  else gradeKey = 'red';
+
+  /* ---- 7. 主要问题清单 ---- */
+  const issues = [];
+  if(estMonthProfit <= 0) issues.push('预估月亏 ' + fmtMoney(-estMonthProfit));
+  if(cover < 1) issues.push('客流撑不起保本线（仅 ' + fmt2(cover) + ' 倍）');
+  else if(cover < 1.2) issues.push('客流余量很薄（' + fmt2(cover) + ' 倍保本）');
+  if(rentPct > 20) issues.push('租金占比 ' + fmt1(rentPct) + '% 超红线');
+  else if(rentPct > 15) issues.push('租金占比 ' + fmt1(rentPct) + '% 偏高');
+  if(i.competitors >= 5) issues.push('500 米内 ' + i.competitors + ' 家同行');
+  if(fitScore < 55) issues.push(dist.name + '和' + cat.name + '不搭');
+  if(estMonthProfit > 0 && paybackMonths > 18) issues.push('回本要 ' + fmt1(paybackMonths) + ' 个月');
+  if(fatalMissing.length) issues.push(fatalMissing.length + ' 条致命项未核实');
+
+  /* ---- 8. 翻盘点（what-if 敏感度） ---- */
+  let whatIf = {};
+  if(!skipWhatIf){
+    const rentHealthyTarget = Math.floor(estMonthRev * 0.15 / 100) * 100;
+    if(rent > rentHealthyTarget && rentHealthyTarget >= 100){
+      const r2 = computeAssessment(Object.assign({}, i, { rent: rentHealthyTarget }), true);
+      whatIf.rent = { target: rentHealthyTarget, score: r2.scores.total, delta: r2.scores.total - total, grade: r2.gradeKey };
+    }
+    if(weightedFlow > 0){
+      const r3 = computeAssessment(Object.assign({}, i, { weekdayFlow: i.weekdayFlow * 1.3, weekendFlow: i.weekendFlow * 1.3 }), true);
+      if(r3.scores.total !== total) whatIf.flow = { score: r3.scores.total, delta: r3.scores.total - total };
+    }
+  }
+
+  const fd = [];
+  if(rent) fd.push('房租 ' + fmtInt(rent));
+  if(property) fd.push('物业 ' + fmtInt(property));
+  if(labor) fd.push('人工 ' + fmtInt(labor));
+  if(utility) fd.push('水电 ' + fmtInt(utility));
+  if(other) fd.push('其他 ' + fmtInt(other));
+  if(ownerCost) fd.push('老板工资 ' + fmtInt(ownerCost));
+
+  const scores = { flow:sFlow, rent:sRent, comp:sComp, fit:fitScore, cost:sCost, total };
+  const penalty = {
+    fatalMiss: fatalMissing.length, importantMiss: importantMissing.length, minorMiss: minorMissing.length,
+    missingCount: missing.length, points: penaltyPoints, rawPoints: rawPenalty,
+    missing, fatalMissing, importantMissing, minorMissing
+  };
+
+  const result = {
+    input: i, scores, penalty, gradeKey, issues, whatIf, scenarios,
+    monthlyFixed, dailyFixed, breakevenMonth, breakevenDay, breakevenOrders,
+    weightedFlow, adjustedFlow, positionFactor, capture, capturePct: capture * 100,
+    estDailyOrders, estDailyRev, estMonthRev, estMonthGross, estMonthProfit,
+    totalInvest, paybackMonths, rentRatio, laborRatio, cushionMonths, cover,
+    fixedDetail: fd.length ? fd.join(' + ') : '暂无固定成本',
+    matrixFit: fitScore
+  };
+  return result;
+}
+
+/* ============================================================================
+ * 四、参谋的话术（本地模板生成，数字全部来自评分引擎结果）
+ * ========================================================================== */
+function buildVerdict(r){
+  const g = GRADES[r.gradeKey];
+  let line;
+  if(r.estMonthProfit <= 0){
+    line = `按你自己填的数，这店开一天亏一天：保本要卖 <b>${fmtMoney(r.breakevenDay)}/天</b>，你预估只能做 <b>${fmtMoney(r.estDailyRev)}/天</b>，缺口 <b>${fmtMoney(Math.max(0, r.breakevenDay - r.estDailyRev))}/天</b>。`;
+    if(r.penalty.fatalMissing.length >= 2) line += ` 再加上还有 <b>${r.penalty.fatalMissing.length}</b> 条致命项没核实，建议你直接转身。`;
+  } else if(r.gradeKey === 'red'){
+    line = `开铺指数只有 ${r.scores.total} 分，低于 50 分的劝退线${r.issues.length ? '：' + r.issues.slice(0, 3).join('、') : ''}。`;
+  } else if(r.gradeKey === 'green'){
+    line = `底子不错，但别飘。预估月净利 <b>${fmtMoney(r.estMonthProfit)}</b>，回本约 <b>${r.paybackMonths === Infinity ? '—' : fmt1(r.paybackMonths) + ' 个月'}</b>；签字前把下面的行动清单走完。`;
+  } else if(r.gradeKey === 'yellow'){
+    line = `能做，但得先把水分挤干：租金占比 ${fmt1(r.rentRatio * 100)}%、预估月净利 ${fmtMoney(r.estMonthProfit)}，还有 ${r.penalty.missingCount} 项没核实。按行动清单逐条过。`;
+  } else {
+    line = `风险明显大于机会${r.issues.length ? '：' + r.issues.slice(0, 3).join('、') : ''}。除非你能把下面几条关键问题解决掉，否则别交定金。`;
+  }
+  return { grade:g, line };
+}
+
+function buildRoast(r){
+  const i = r.input, cat = CATEGORIES[i.category], dist = DISTRICTS[i.district], pos = POSITIONS[i.position];
+  const ps = [];
+  const open = {
+    green:  `老板，这铺子我看了：<b>开铺指数 ${r.scores.total} 分</b>，绿灯。底子不错，但先别急，把账听完。`,
+    yellow: `老板，<b>${r.scores.total} 分</b>，黄灯。不是不能干，是得把水分挤干再干。`,
+    orange: `老板，<b>${r.scores.total} 分</b>，橙色预警。拿着这种铺子一头冲进去、三个月后挂出“旺铺转让”的，我见过太多。`,
+    red:    `老板，<b>${r.scores.total} 分</b>，红灯。把话放这儿：这条件，建议先把钱包捂紧。`
+  }[r.gradeKey];
+  ps.push(open);
+
+  ps.push(`先算客流账：工作日 ${fmtInt(i.weekdayFlow)} 人、周末 ${fmtInt(i.weekendFlow)} 人，加权后一天约 ${fmtInt(r.weightedFlow)} 人路过；按${dist.name}的经验进店率 ${fmt1(r.capturePct)}% 和位置系数 ${r.positionFactor}，估算你一天进店 ${fmt1(r.estDailyOrders)} 单、做 <b>${fmtMoney(r.estDailyRev)}</b>。`);
+
+  ps.push(`再算保本线：月固定成本 ${fmtMoney(r.monthlyFixed)}（${r.fixedDetail}），毛利 ${fmt1(i.margin)}%，一天至少卖 <b>${fmtMoney(r.breakevenDay)}</b>、约 <b>${r.breakevenOrders} 单</b>才不亏。你预估的是 ${fmtMoney(r.estDailyRev)}，${r.estDailyRev >= r.breakevenDay ? `能盖住保本线，余量 ${fmt2(r.cover)} 倍` : `还差 <b>${fmtMoney(r.breakevenDay - r.estDailyRev)}/天</b>`}。`);
+
+  if(r.rentRatio > 0.20){
+    ps.push(`租金是最大出血点：月租 ${fmtMoney(i.rent)} 占预估月营业额的 <b>${fmt1(r.rentRatio * 100)}%</b>，红线是 20%，健康线 15%。要压回 15%，月租得谈到 <b>${fmtMoney(r.estMonthRev * 0.15)}</b> 以内——每月多掏的 ${fmtMoney(Math.max(0, i.rent - r.estMonthRev * 0.15))}，都是你给房东打的白工。`);
+  } else if(r.rentRatio > 0.15){
+    ps.push(`租金略高于健康线：占比 ${fmt1(r.rentRatio * 100)}%，健康线是 15%。试着往 ${fmtMoney(r.estMonthRev * 0.15)} 去谈，谈下来每月多出 ${fmtMoney(Math.max(0, i.rent - r.estMonthRev * 0.15))} 的净利。`);
+  } else {
+    ps.push(`租金这块还算健康：占比 ${fmt1(r.rentRatio * 100)}%，在 15% 的健康线以内，这点值得肯定。`);
+  }
+
+  const n = i.competitors;
+  if(n <= 1) ps.push(`500 米内只有 ${n} 家同行。别高兴太早：要么是蓝海，要么是这片人根本不吃这口——蹲点两天，看看是哪种。`);
+  else if(n <= 4) ps.push(`500 米内 ${n} 家同行，密度正常。拼的是手艺、复购和外卖运营，不是拼谁嗓门大。`);
+  else ps.push(`500 米内 <b>${n} 家同行</b>，你去了排第 ${n + 1}。没有绝活，凭什么让人多走 50 米进你家？先想清楚再签。`);
+
+  ps.push(`业态适配：${dist.name} × ${cat.name} 适配分 <b>${r.scores.fit}</b>。${cat.fitNote}`);
+
+  if(r.estMonthProfit > 0){
+    ps.push(`投入回本：转让费加装修设备一共 ${fmtMoney(r.totalInvest)}，按预估月净利 ${fmtMoney(r.estMonthProfit)}，回本约 <b>${r.paybackMonths === Infinity ? '—' : fmt1(r.paybackMonths) + ' 个月'}</b>。${r.paybackMonths > 18 ? '超过 18 个月的重投入，基本是在给房东和装修队打工，回去砍投入。' : '在 18 个月以内，还能接受。'}`);
+  } else {
+    ps.push(`投入回本：转让费加装修设备一共 ${fmtMoney(r.totalInvest)}，按现在这账回不了本——不是回本慢，是一开张就倒贴。${r.totalInvest > 0 ? '先别急着掏这笔钱。' : ''}`);
+  }
+
+  if(r.penalty.fatalMissing.length){
+    ps.push(`最要命的是这 ${r.penalty.fatalMissing.length} 条你还没核实：<b>${r.penalty.fatalMissing.map(c => c.title).join('；')}</b>。这几条没落地，租金再便宜也别交定金。`);
+  } else if(r.penalty.missingCount){
+    ps.push(`还剩 ${r.penalty.missingCount} 项没核实：${r.penalty.missing.map(c => c.title).join('；')}。签约前逐条勾掉。`);
+  }
+
+  ps.push(`—— 话不好听，但省下的都是真金白银。下一步怎么做，看下面的行动清单。`);
+  return ps;
+}
+
+function buildAdvice(r){
+  const list = [];
+  const i = r.input;
+  const cat = CATEGORIES[i.category], dist = DISTRICTS[i.district];
+  if(r.penalty.fatalMissing.length){
+    list.push({ tag:'红线', cls:'danger', text:'先把这几条核实掉：' + r.penalty.fatalMissing.map(c => c.title).join('；') + '。任何一条过不了，直接走人，别心疼定金。' });
+  }
+  const rentTarget = Math.floor(r.estMonthRev * 0.15 / 100) * 100;
+  if(r.estMonthProfit <= 0){
+    const maxRent = Math.floor(r.estMonthRev * (i.margin / 100) - (i.property || 0) - (i.labor || 0) - (i.utility || 0) - (i.other || 0) - (i.includeOwner ? (i.ownerSalary || 0) : 0));
+    if(maxRent > 0){
+      list.push({ tag:'止损', cls:'danger', text:`按预估算，这店一个月亏 <b>${fmtMoney(-r.estMonthProfit)}</b>。要保本，月租得压到 <b>${fmtMoney(maxRent)}</b> 以下（现在 ${fmtMoney(i.rent)}）；谈不下来就换铺，别硬开。` });
+    } else {
+      list.push({ tag:'止损', cls:'danger', text:`按预估算，这店一个月亏 <b>${fmtMoney(-r.estMonthProfit)}</b>，就算房租全免也难保本。这个位置配这个品类，建议直接换。` });
+    }
+  } else if(r.rentRatio > 0.15 && rentTarget > 0 && rentTarget < i.rent){
+    const w = r.whatIf && r.whatIf.rent;
+    list.push({ tag:'砍价', cls:'amber', text:`拿租金开刀：月租从 ${fmtMoney(i.rent)} 谈到 <b>${fmtMoney(rentTarget)}</b> 以内（预估月营业额的 15%），每月省 ${fmtMoney(i.rent - rentTarget)}${w ? `，开铺指数还能从 ${r.scores.total} 到 ${w.score}` : ''}。谈之前先别表现得太喜欢。` });
+  }
+  if(i.competitors >= 5){
+    list.push({ tag:'差异化', cls:'violet', text:`500 米内 ${i.competitors} 家同行。签之前先用一句话回答：客人凭什么选你而不是隔壁？答不上来，先别交钱。` });
+  }
+  if(r.estMonthProfit > 0 && r.paybackMonths > 18){
+    list.push({ tag:'重算', cls:'amber', text:`回本要 ${fmt1(r.paybackMonths)} 个月（超过 18 个月的重投入要小心）：砍转让费、砍装修，或者换更小的铺子，把总投入压下来。` });
+  }
+  if(r.cushionMonths < 3){
+    list.push({ tag:'备粮', cls:'violet', text:`流动资金只够 ${fmt1(r.cushionMonths)} 个月固定成本。至少留 3 个月（约 <b>${fmtMoney(r.monthlyFixed * 3)}</b>）再签约——开业前三个月，别指望它赚钱。` });
+  }
+  const left = r.penalty.importantMissing.concat(r.penalty.minorMissing);
+  if(left.length){
+    list.push({ tag:'补课', cls:'violet', text:`还有 ${left.length} 项没核实：${left.map(c => c.title).join('；')}。蹲点 3 天再回来把数改了，比听任何人拍胸脯都靠谱。` });
+  }
+  if(r.scores.fit < 60){
+    list.push({ tag:'换品类', cls:'amber', text:`${dist.name}和${cat.name}的适配分只有 ${r.scores.fit}。${cat.fitNote} 要么换品类，要么换商圈。` });
+  }
+  if(r.gradeKey === 'green'){
+    list.push({ tag:'推进', cls:'green', text:'账能过。下一步不是交定金，是蹲点 3 天验证真实进店率和客单价，再用实测数回来复算一遍。' });
+  }
+  return list.slice(0, 6);
+}
+
+/* 快速保本：首页 30 秒快算，独立于完整评估 */
+function quickBreakeven(o){
+  const fixed = toNum(o.rent) + toNum(o.labor) + toNum(o.utility);
+  const margin = toNum(o.margin), price = toNum(o.price);
+  if(!(margin > 0) || margin > 100 || !(price > 0) || fixed < 0) return null;
+  const dayBE = fixed / (margin / 100) / 30;
+  return { fixed, dayBE, orders: Math.ceil(dayBE / price) };
+}
+
+/* ============================================================================
+ * 五、算账问答：中文数字、口语解析与本地规则对话
+ * ========================================================================== */
+const CN_DIGIT = {'零':0,'〇':0,'一':1,'二':2,'两':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
+const CN_UNIT = {'十':10,'百':100,'千':1000,'万':10000};
+function cn2num(s){
+  s = String(s).trim();
+  if(/^\d+(\.\d+)?$/.test(s)) return parseFloat(s);
+  let total = 0, section = 0, num = 0, seen = false, lastUnitVal = 0, afterUnit = false, pendingTail = false;
+  for(const ch of s){
+    if(ch in CN_DIGIT){
+      num = CN_DIGIT[ch]; seen = true;
+      if(ch === '零' || ch === '〇'){ afterUnit = false; pendingTail = false; }
+      else { if(afterUnit) pendingTail = true; afterUnit = false; }
+    } else if(ch in CN_UNIT){
+      const u = CN_UNIT[ch];
+      lastUnitVal = u; afterUnit = true; pendingTail = false;
+      if(u === 10000){ total += (section + num) * u; section = 0; }
+      else { section += (num || 1) * u; }
+      num = 0; seen = true;
+    }
+  }
+  if(pendingTail && num > 0 && lastUnitVal >= 100) num = num * lastUnitVal / 10;  // 一百五 = 150，一万二 = 12000
+  return seen ? total + section + num : NaN;
+}
+
+const NUM_RE = /(\d+(?:\.\d+)?|[零〇一二两三四五六七八九十百千万]+)\s*(个月|个点|块钱|块|元|%|％|成|半|个|人|家|平|㎡|平方|平米|月|星期|周|天|日|年|千|万)?/g;
+function scanNumbers(text){
+  const out = []; NUM_RE.lastIndex = 0; let m;
+  while((m = NUM_RE.exec(text)) !== null){
+    const raw = m[1], unit = m[2] || '';
+    let v = cn2num(raw);
+    if(isNaN(v)) continue;
+    if(unit === '千') v *= 1000; else if(unit === '万') v *= 10000;
+    out.push({ v, raw, unit, start: m.index, end: m.index + m[0].length });
+  }
+  return out;
+}
+
+/* 口语字段词典。约定：房租/人工/水电默认按月理解；“一天/每天”附近的数字按日理解（×30）；
+   日营业额默认按天；“一个月/月流水/每月”附近的数字按月理解（÷30）。 */
+const CHAT_FIELDS = [
+  { key:'revenue',  label:'日营业额', unit:'元/天', kind:'money', kw:['日营业额','日流水','营业额','流水','销售额','营收','进账','一天卖','每天卖','一天能做','卖'] },
+  { key:'rent',     label:'月租金',   unit:'元/月', kind:'money', kw:['月租金','月租','房租','租金','店租'] },
+  { key:'margin',   label:'毛利率',   unit:'%',     kind:'rate',  kw:['毛利率','毛利','赚头'] },
+  { key:'labor',    label:'月人工',   unit:'元/月', kind:'money', kw:['人工费','人工成本','人工','员工工资','店员','工资'] },
+  { key:'utility',  label:'月水电杂费', unit:'元/月', kind:'money', kw:['水电物业','水电燃气','水电费','水电','物业费','杂费'] },
+  { key:'transfer', label:'转让费',   unit:'元',    kind:'money', kw:['转让费','顶手费','转手费','接手费'] },
+  { key:'price',    label:'客单价',   unit:'元/单', kind:'money', kw:['客单价','客单','人均','一单'] },
+  { key:'budget',   label:'启动预算', unit:'元',    kind:'money', kw:['启动资金','总投入','预算','本钱','能拿出','想投','投资'] },
+  { key:'area',     label:'面积',     unit:'㎡',    kind:'area',  kw:['面积','平米','平方'] }
+];
+
+/* 取数字所在“小句”的前后文：遇标点/空格截断，遇别的字段关键词也截断，
+   避免“房租一个月3000，人工一天200”里 3000 被后面的“一天”误伤 */
+function aroundClause(t, start, end, ownKey){
+  let before = t.slice(Math.max(0, start - 10), start);
+  let after = t.slice(end, end + 8);
+  const pm = before.match(/[，,。；;、！!？?\s]([^，,。；;、！!？?\s]*)$/);
+  if(pm) before = pm[1];
+  const am = after.match(/^[^，,。；;、！!？?\s]*/);
+  after = am ? am[0] : '';
+  let cb = 0, ca = after.length;
+  CHAT_FIELDS.forEach(f => {
+    if(f.key === ownKey) return;
+    f.kw.forEach(kw => {
+      const bi = before.lastIndexOf(kw);
+      if(bi > cb) cb = bi;
+      const ai = after.indexOf(kw);
+      if(ai > -1 && ai < ca) ca = ai;
+    });
+  });
+  return before.slice(cb).slice(-4) + '|' + after.slice(0, ca).slice(0, 6);
+}
+function timeKindMonthly(t, start, end, key){
+  const win = aroundClause(t, start, end, key);
+  if(/(一天|每天|每日|\/天)/.test(win)) return 'day';
+  if(/(一年|每年|\/年)/.test(win)) return 'year';
+  return 'month';
+}
+function timeKindRevenue(t, start, end, key){
+  const win = aroundClause(t, start, end, key);
+  const before = win.split('|')[0];
+  if(/(一天|每天|每日|\/天)/.test(win)) return 'day';
+  if(/(一个月|每月|\/月|按月|月薪|月均)/.test(win)) return 'month';
+  if(/月(流水|营业|营收|销售|进账|收入|利润)/.test(win)) return 'month';
+  if(/(一年|每年|\/年)/.test(win)) return 'year';
+  return before && /月/.test(before) ? 'month' : 'day';
+}
+
+function parseChat(text){
+  const t = String(text || '').replace(/一共|总共|合计|加起来|大概|差不多|估摸|大约|左右/g, '');
+  const hits = [];
+  CHAT_FIELDS.forEach(f => f.kw.forEach(kw => {
+    let i = t.indexOf(kw);
+    while(i > -1){ hits.push({ f, kw, i, len:kw.length }); i = t.indexOf(kw, i + 1); }
+  }));
+  hits.sort((a, b) => a.i - b.i || b.len - a.len);
+  const accepted = [];
+  hits.forEach(h => {
+    for(const a of accepted){
+      if(h.i < a.i + a.len && h.i + h.len > a.i) return;   // 关键词重叠：保留先出现/更长的
+    }
+    accepted.push(h);
+  });
+  /* 无标点连写时（如“房租8000人工一天200”），“人工”的“人”会被当成量词。
+     若量词后面紧跟一个以该字开头的字段关键词，就把量词还回去，数字按纯数字处理。 */
+  const nums = scanNumbers(t).map(n => {
+    if(!n.unit || n.unit === '千' || n.unit === '万') return n;
+    const rawEnd = n.end - n.unit.length;
+    const suffix = t.slice(rawEnd);
+    const clash = CHAT_FIELDS.some(f => f.kw.some(kw => kw[0] === n.unit && suffix.indexOf(kw) === 0));
+    return clash ? { v:n.v, raw:n.raw, unit:'', start:n.start, end:rawEnd } : n;
+  });
+  const used = {};
+  const fields = {}, got = [];
+  accepted.forEach(h => {
+    if(fields[h.f.key] !== undefined) return;
+    const notCount = n => !(h.f.kind === 'money' && ['个','人','家','天','日','周','星期','月','个月','半'].indexOf(n.unit) > -1);
+    let pick = nums.filter(n => !used[n.start] && notCount(n) && n.start >= h.i + h.len && n.start <= h.i + h.len + 16)
+                   .sort((a, b) => a.start - b.start)[0];
+    if(!pick) pick = nums.filter(n => !used[n.start] && notCount(n) && n.end <= h.i && h.i - n.end <= 10).pop();
+    if(!pick) return;
+    used[pick.start] = true;
+    let v = pick.v;
+    const key = h.f.key;
+    if(key === 'margin'){
+      if(pick.unit === '成'){
+        v = v * 10;
+        const tail = t.slice(pick.end).match(/^[零〇一二三四五六七八九]/);
+        if(tail) v += cn2num(tail[0]);
+      } else if(pick.unit === '半'){
+        v = 50;
+      }
+      if(v > 0 && v <= 1) v = v * 100;       // “毛利 0.55”按 55% 理解
+      v = clamp(v, 0, 100);
+    } else if(key === 'revenue'){
+      const k = timeKindRevenue(t, pick.start, pick.end, key);
+      if(k === 'month') v = v / 30; else if(k === 'year') v = v / 365;
+    } else if(key === 'rent' || key === 'labor' || key === 'utility'){
+      const k = timeKindMonthly(t, pick.start, pick.end, key);
+      if(k === 'day') v = v * 30; else if(k === 'year') v = v / 12;
+    }
+    v = Math.round(v * 100) / 100;
+    fields[key] = v;
+    got.push({ key, label: h.f.label, value: v, unit: h.f.unit });
+  });
+  const missing = CHAT_FIELDS.filter(f => ['revenue','margin','rent','labor','utility'].indexOf(f.key) > -1 && fields[f.key] === undefined)
+                             .map(f => ({ key: f.key, label: f.label }));
+  return { fields, got, missing, source:'本地语义解析' };
+}
+
+function matchEntities(raw){
+  const low = String(raw || '').toLowerCase();
+  const out = { cat:null, dist:null, topic:null };
+  for(const k in CATEGORIES){ if(CATEGORIES[k].kw.some(w => low.indexOf(w) > -1)){ out.cat = k; break; } }
+  for(const k in DIST_KW){ if(DIST_KW[k].some(w => low.indexOf(w) > -1)){ out.dist = k; break; } }
+  for(const t of TOPICS){ if(t.kw.some(w => low.indexOf(w) > -1)){ out.topic = t.key; break; } }
+  return out;
+}
+function topicReply(key){
+  for(const t of TOPICS){ if(t.key === key) return t.html; }
+  return '';
+}
+function fitPhrase(score){
+  if(score >= 85) return '很配，属于顺风局';
+  if(score >= 70) return '能做，但要找准身位';
+  if(score >= 55) return '勉强，得有过人之处';
+  return '不配，别硬凑';
+}
+
+function matrixReply(cat, dist){
+  const c = CATEGORIES[cat], d = DISTRICTS[dist], s = c.fit[dist];
+  const advice = s < 70 ? '要么换业态，要么换商圈，别指望靠装修逆天改命。' : '适配只是入场券，最后还得看租金和客流。';
+  return `<p><b>${d.name}</b>开<b>${c.name}</b>，适配分 <b>${s}</b>（满分 100）——${fitPhrase(s)}。</p>`
+    + `<p>${c.fitNote}</p>`
+    + `<p><b>${d.name}</b>：${d.trait}。${d.rentAdvice}。</p>`
+    + `<p><b>提醒：</b>${c.pit}</p>`
+    + `<p>${advice} 带上租金、客流、毛利，去「选址评估」从头算一遍。<button class="link-btn" type="button" onclick="prefillCheckup('${cat}','${dist}')">带这组配置去评估 →</button></p>`;
+}
+
+function categoryReply(cat){
+  const c = CATEGORIES[cat];
+  const fits = Object.keys(DISTRICTS).map(k => ({ k, v:c.fit[k] })).sort((a, b) => b.v - a.v);
+  const best = fits.slice(0, 3).map(x => DISTRICTS[x.k].name + '（' + x.v + '）').join('、');
+  const worst = fits.slice(-2).reverse().map(x => DISTRICTS[x.k].name + '（' + x.v + '）').join('、');
+  const lo = Math.round(c.ticket * 0.8), hi = Math.round(c.ticket * 1.35);
+  const mLo = Math.max(0, c.margin - 8), mHi = Math.min(80, c.margin + 8);
+  const sLo = Math.round(c.startup * 0.8 / 10000), sHi = Math.round(c.startup * 1.3 / 10000);
+  return `<p><b>${c.name}</b>这行，先给你交个底：</p>`
+    + `<p>· 典型客单 <b>${lo}–${hi} 元</b>，毛利率一般做到 <b>${mLo}%–${mHi}%</b>；面积 ${Math.round(c.area * 0.7)}–${Math.round(c.area * 1.4)}㎡ 够用。<br>`
+    + `· 装修设备加首批投入，二线城市大约 <b>${sLo}–${sHi} 万</b>（不含转让费）。<br>`
+    + `· 最搭的商圈：<b>${best}</b>；最别碰：${worst}。</p>`
+    + `<p><b>提醒：</b>${c.pit}</p>`
+    + `<p><button class="link-btn" type="button" onclick="prefillCheckup('${cat}',null)">按「${c.name}」去做一次评估 →</button></p>`;
+}
+
+function districtReply(dist){
+  const d = DISTRICTS[dist];
+  const fits = Object.keys(CATEGORIES).map(k => ({ k, v:CATEGORIES[k].fit[dist] })).sort((a, b) => b.v - a.v);
+  const best = fits.slice(0, 3).map(x => CATEGORIES[x.k].name + '（' + x.v + '）').join('、');
+  const worst = fits.slice(-2).reverse().map(x => CATEGORIES[x.k].name + '（' + x.v + '）').join('、');
+  return `<p><b>${d.name}</b>这地方，是这么个情况：</p>`
+    + `<p>· 特征：${d.trait}。<br>· 经验进店率：按 <b>${fmt1(d.capture * 100)}%</b> 估（路过的人里有多少会走进来）。<br>· 最搭的业态：<b>${best}</b>；最别碰：${worst}。</p>`
+    + `<p><b>提醒：</b>${d.rentAdvice}。</p>`
+    + `<p><button class="link-btn" type="button" onclick="prefillCheckup(null,'${dist}')">按「${d.name}」去做一次评估 →</button></p>`;
+}
+
+function budgetReply(budget){
+  const items = Object.keys(CATEGORIES).map(k => ({ k, name:CATEGORIES[k].name, startup:CATEGORIES[k].startup })).sort((a, b) => a.startup - b.startup);
+  const can = items.filter(x => x.startup <= budget);
+  const tight = items.filter(x => x.startup > budget && x.startup <= budget * 1.25);
+  const no = items.filter(x => x.startup > budget * 1.25);
+  const fmtList = arr => arr.length ? arr.map(x => `${x.name}（约 ${fmtWan(x.startup)} 起）`).join('、') : '暂无';
+  let html = `<p><b>${fmtWan(budget)}</b> 预算，直说——先看这笔钱能碰什么：</p>`
+    + `<p>· 能碰的：<b>${fmtList(can)}</b>。<br>· 紧巴巴（刚好够启动、没钱留后路）：${fmtList(tight)}。<br>· 别碰：${fmtList(no)}。</p>`
+    + `<p><b>钱怎么分：</b>一次性投入之外，至少留 3 个月固定成本当流动资金（通常 3–5 万）。预算里没算转让费的话，看到 5 万以上的转让费直接转身；预算紧就先做小档口、轻装修，别把第一笔钱全砸在门面上。</p>`;
+  if(can.length){
+    html += `<p><button class="link-btn" type="button" onclick="prefillCheckup('${can[0].k}',null)">按「${CATEGORIES[can[0].k].name}」去做一次评估 →</button></p>`;
+  }
+  return html;
+}
+
+function transferReply(amount){
+  return `<p>转让费 <b>${fmtWan(amount)}</b>，先把三件事问清楚：</p>`
+    + `<p>① <b>原始合同还剩几年？</b>你接的是剩余租期，不是重新签五年。<br>`
+    + `② <b>房东书面同意转租了吗？</b>没有房东签字，转让费随时可能打水漂。<br>`
+    + `③ <b>上一家为什么走？</b>问周边三家店，比听中介说十句都管用。</p>`
+    + `<p>再把转让费摊进回本账：${fmtWan(amount)} ÷ 预估月净利 = 你要多干几个月。签字时让房东在场，三方协议写清转让费包含什么（设备、装修、押金）。</p>`
+    + `<p>带上这 ${fmtWan(amount)} 去「选址评估」第 4 步，把这几条逐项核实，少一条都不建议交定金。</p>`;
+}
+
+function profitReply(f){
+  const revenue = f.revenue, margin = f.margin;
+  const rent = f.rent || 0, labor = f.labor || 0, utility = f.utility || 0;
+  const monthlyFixed = rent + labor + utility;
+  const dailyFixed = monthlyFixed / 30;
+  const dailyGross = revenue * margin / 100;
+  const dailyProfit = dailyGross - dailyFixed;
+  const monthProfit = dailyProfit * 30;
+  const breakevenDay = dailyFixed / (margin / 100);
+  const gap = breakevenDay - revenue;
+  const rows = [
+    ['日营业额', fmtMoney(revenue)],
+    ['毛利率 / 日毛利', fmt1(margin) + '% / ' + fmtMoney(dailyGross)],
+    ['月固定成本（房租+人工+水电）', fmtMoney(monthlyFixed)],
+    ['保本日营业额' + (f.price ? '（约 ' + Math.ceil(breakevenDay / f.price) + ' 单）' : ''), fmtMoney(breakevenDay)],
+    ['日净利 / 月净利（估算）', signedMoney(dailyProfit) + ' / ' + signedMoney(monthProfit), dailyProfit >= 0 ? 'pos' : 'neg']
+  ];
+  const ledger = '<div class="ledger">' + rows.map(r => `<div class="lrow"><span>${r[0]}</span><b class="${r[2] || ''}">${r[1]}</b></div>`).join('') + '</div>';
+  let verdict;
+  if(dailyProfit < 0){
+    verdict = `<p>按你报的数：<b class="tone-red">一天亏 ${fmtMoney(-dailyProfit)}，一个月亏 ${fmtMoney(-monthProfit)}</b>。保本得卖 <b>${fmtMoney(breakevenDay)}/天</b>，你现在差 <b>${fmtMoney(Math.max(0, gap))}/天</b>。这不是经营，这是付费上班。</p>`;
+  } else if(dailyProfit < dailyFixed * 0.3){
+    verdict = `<p>一天净赚 <b>${fmtMoney(dailyProfit)}</b>，一个月 ${fmtMoney(monthProfit)}——薄得像纸。房租或人工随便涨一点，你就白干。先把保本线压下来（砍租、提毛利），再谈梦想。</p>`;
+  } else {
+    verdict = `<p>一天净赚 <b class="tone-green">${fmtMoney(dailyProfit)}</b>，一个月 <b>${fmtMoney(monthProfit)}</b>，账面能过。但记住：这是你报的数，不是真实流水——先去蹲 3 天，把真实客流和客单价核实了再高兴。</p>`;
+  }
+  const miss = [];
+  if(f.rent === undefined) miss.push('房租');
+  if(f.labor === undefined) miss.push('人工');
+  if(f.utility === undefined) miss.push('水电');
+  if(f.price === undefined) miss.push('客单价（有了它才能算保本要几单）');
+  const note = miss.length ? `<p style="font-size:12px;color:var(--mute)">（你没报${miss.join('、')}，按 0 或不做该项计算，结果偏乐观。）</p>` : '';
+  return `<p>账算好了：</p>${ledger}${verdict}${note}`;
+}
+
+function breakevenReply(f){
+  const rent = f.rent || 0, labor = f.labor || 0, utility = f.utility || 0, margin = f.margin;
+  const monthlyFixed = rent + labor + utility;
+  const dailyFixed = monthlyFixed / 30;
+  const breakevenDay = monthlyFixed / (margin / 100) / 30;
+  const rows = [
+    ['月固定成本（房租+人工+水电）', fmtMoney(monthlyFixed)],
+    ['日固定成本', fmtMoney(dailyFixed)],
+    ['毛利率', fmt1(margin) + '%'],
+    ['保本日营业额', fmtMoney(breakevenDay), 'big']
+  ];
+  if(f.price) rows.push(['保本日单量（客单 ' + fmtMoney(f.price) + '）', Math.ceil(breakevenDay / f.price) + ' 单', 'big']);
+  const ledger = '<div class="ledger">' + rows.map(r => `<div class="lrow ${r[2] || ''}"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('') + '</div>';
+  let extra = '';
+  if(f.price){
+    const orders = Math.ceil(breakevenDay / f.price);
+    extra = `<p>换算成单量：一天至少 <b>${orders} 单</b>，才刚够交房租、发工资、付水电。按 10 小时有效营业算，平均每小时 ${fmt1(orders / 10)} 单——先看看隔壁店忙起来做不做得到。</p>`;
+  }
+  const miss = [];
+  if(f.labor === undefined) miss.push('人工');
+  if(f.utility === undefined) miss.push('水电');
+  if(f.price === undefined) miss.push('客单价');
+  const note = miss.length ? `<p style="font-size:12px;color:var(--mute)">（没报${miss.join('、')}，先按 0 或不算单量。）</p>` : '';
+  return `<p>保本线算好了：</p>${ledger}<p>也就是说，一天卖不到 <b>${fmtMoney(breakevenDay)}</b> 就是在亏钱。${f.price ? '' : '把客单价也报上，还能算出要卖多少单。'}</p>${extra}${note}`;
+}
+
+function calcParts(f){
+  const parts = [];
+  const has = k => f[k] !== undefined;
+  const fixed = (f.rent || 0) + (f.labor || 0) + (f.utility || 0);
+  if(has('revenue') && has('margin') && f.margin > 0){
+    if(fixed > 0) parts.push(profitReply(f));
+    else parts.push(`<p>一天卖 <b>${fmtMoney(f.revenue)}</b>、毛利 <b>${fmt1(f.margin)}%</b>，一天毛利 <b>${fmtMoney(f.revenue * f.margin / 100)}</b>。但这只是毛利，不是利润——你没报房租、人工、水电，算不出净利。把三样月成本报上，再算。</p>`);
+  } else if(has('rent') && has('margin') && f.margin > 0){
+    parts.push(breakevenReply(f));
+  } else if(has('budget')){
+    parts.push(budgetReply(f.budget));
+  } else if(has('transfer')){
+    parts.push(transferReply(f.transfer));
+  } else if(has('revenue') && !has('margin')){
+    parts.push(`<p>一天卖 <b>${fmtMoney(f.revenue)}</b>，那毛利率多少？食材成本占几成？报上来，立马算给你看赚不赚。</p>`);
+  } else if(has('rent') && !has('margin')){
+    parts.push(`<p>月租 <b>${fmtMoney(f.rent)}</b> 知道了。再说说：卖什么、毛利率多少、人工和水电每月多少？数报齐，才能算保本线。</p>`);
+  } else if(has('price')){
+    parts.push(`<p>客单价 <b>${fmtMoney(f.price)}</b> 记下了。再加两个数：月租金、毛利率——就能算出一天要卖多少单才不亏。</p>`);
+  }
+  return parts;
+}
+
+function fallbackHtml(){
+  return `<p>这个问题超出本地词库了。目前能回答这些：</p>`
+    + `<p>① <b>算账</b>：报数和成本，比如“一天卖 1500，房租 8000 一个月，毛利 55%，人工 9000，水电 2000”。<br>`
+    + `② <b>问选址</b>：带上业态和商圈，比如“学校门口开奶茶店怎么样”“小区底商开面馆行不行”。<br>`
+    + `③ <b>问避坑</b>：转让费、二房东、合同、排烟、证照、加盟、外卖……<br>`
+    + `④ <b>问预算</b>：比如“预算 15 万能开什么店”。</p>`
+    + `<p>或者直接去「选址评估」把那间铺子的数填一遍，会生成一份完整的诊断报告。</p>`;
+}
+
+function answerChat(text){
+  const raw = String(text || '').trim();
+  if(!raw) return { kind:'empty', html:'' };
+  const p = parseChat(raw);
+  const f = p.fields;
+  const ent = matchEntities(raw);
+  const parts = [];
+  let kind = 'fallback';
+  if(ent.cat && ent.dist){ parts.push(matrixReply(ent.cat, ent.dist)); kind = 'matrix'; }
+  else if(ent.cat){ parts.push(categoryReply(ent.cat)); kind = 'category'; }
+  else if(ent.dist){ parts.push(districtReply(ent.dist)); kind = 'district'; }
+  const calc = calcParts(f);
+  if(calc.length){ parts.push(calc.join('')); kind = (kind === 'fallback') ? 'calc' : 'mixed'; }
+  if(!parts.length && ent.topic){ parts.push(topicReply(ent.topic)); kind = 'topic'; }
+  if(!parts.length) return { kind:'fallback', html: fallbackHtml(), needsLlm:true };
+  return { kind, html: parts.join(''), parsed: p, entities: ent };
+}
+/* ============================================================================
+ * 六、应用状态与 DOM 工具
+ * ========================================================================== */
+var __CY = { CATEGORIES, DISTRICTS, POSITIONS, CITIES, CHECKLIST, GRADES, RULES, GLOSSARY, QUOTES, TOPICS, DEMO_SHOPS, CHAT_FIELDS };
+
+const LS_SHOPS = 'cy_yongge_shops_v1';
+const LS_LLM = 'cy_yongge_llm_v1';
+const VIEWS = ['home', 'checkup', 'chat', 'compare', 'guide'];
+const S = {
+  view:'home', step:1, maxStep:1,
+  category:'milktea', city:'new1', district:'school', position:'street',
+  checks:{}, prefilled:{},
+  lastReport:null, savedId:null, reportDirty:false,
+  chat:[], llm:{ endpoint:'', key:'', model:'' }
+};
+
+function $(sel, root){ return (root || document).querySelector(sel); }
+function $$(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+function el(id){ return document.getElementById(id); }
+function reducedMotion(){ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+function sleep(ms){ return new Promise(res => setTimeout(res, ms)); }
+function numVal(id){
+  const e = el(id); if(!e) return 0;
+  const raw = String(e.value === undefined || e.value === null ? '' : e.value).trim();
+  if(raw === '') return 0;
+  const n = Number(raw);
+  return isFinite(n) ? n : 0;
+}
+function dateStr(d){
+  d = d || new Date();
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function dateShort(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  if(isNaN(d.getTime())) return '';
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+let toastTimer = null;
+function toast(msg){
+  const t = el('toast'); if(!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function readShops(){
+  try {
+    const raw = localStorage.getItem(LS_SHOPS);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr.filter(x => x && x.id && x.input) : [];
+  } catch(e){ return []; }
+}
+function writeShops(arr){
+  try { localStorage.setItem(LS_SHOPS, JSON.stringify(arr)); return true; }
+  catch(e){ return false; }
+}
+function updateBadge(){
+  const n = readShops().length;
+  const nb = el('navBadge'); if(nb) nb.textContent = n;
+  const tb = el('tabBadge'); if(tb){ tb.textContent = n; tb.classList.toggle('on', n > 0); }
+}
+
+/* ============================================================================
+ * 七、路由与首页
+ * ========================================================================== */
+function currentRoute(){
+  const h = (location.hash || '#/home').replace(/^#\/?/, '').split('?')[0];
+  return VIEWS.indexOf(h) > -1 ? h : 'home';
+}
+function route(){
+  const v = currentRoute();
+  S.view = v;
+  $$('.view').forEach(sec => sec.classList.toggle('active', sec.id === 'view-' + v));
+  $$('[data-nav]').forEach(a => a.classList.toggle('active', a.getAttribute('data-nav') === v));
+  if(v === 'home') renderHome();
+  if(v === 'compare') renderCompare();
+  if(v === 'chat'){ renderChat(); scrollChat(); }
+  window.scrollTo(0, 0);
+}
+function go(view){
+  const target = '#/' + view;
+  if(location.hash === target) route();
+  else location.hash = target;
+}
+function jumpTo(id){
+  const t = el(id); if(!t) return;
+  t.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+}
+function renderHome(){
+  renderHomeStats();
+  updateQuick();
+}
+function renderHomeStats(){
+  const shops = readShops();
+  const c = el('statCount'), rEl = el('statRed'), aEl = el('statAvg');
+  if(!c) return;
+  let red = 0, sum = 0;
+  shops.forEach(s => {
+    const r = computeAssessment(s.input, true);
+    sum += r.scores.total;
+    if(r.gradeKey === 'red') red++;
+  });
+  c.textContent = shops.length;
+  rEl.textContent = red;
+  aEl.textContent = shops.length ? Math.round(sum / shops.length) : '—';
+  const mine = el('homeMine'); if(mine) mine.hidden = shops.length === 0;
+}
+let quoteTimer = null, quoteIdx = 0;
+function startQuoteRotation(){
+  if(reducedMotion()) return;
+  clearInterval(quoteTimer);
+  quoteTimer = setInterval(() => {
+    if(S.view !== 'home') return;
+    const box = el('heroTip'); if(!box) return;
+    quoteIdx = (quoteIdx + 1) % QUOTES.length;
+    box.classList.add('swap');
+    setTimeout(() => {
+      box.innerHTML = escapeHtml(QUOTES[quoteIdx]) + '<small>—— 开铺参谋 · 开店提醒</small>';
+      box.classList.remove('swap');
+    }, 360);
+  }, 4800);
+}
+function updateQuick(){
+  const out = el('qOut'); if(!out) return;
+  const ids = ['qRent', 'qLabor', 'qUtility', 'qMargin', 'qPrice'];
+  const anyEmpty = ids.some(id => String(el(id).value).trim() === '');
+  const r = quickBreakeven({ rent:numVal('qRent'), labor:numVal('qLabor'), utility:numVal('qUtility'), margin:numVal('qMargin'), price:numVal('qPrice') });
+  if(!r || anyEmpty){
+    out.innerHTML = '<div class="q-empty">把月成本、毛利率和客单价填全，马上算出保本线。</div>';
+    return;
+  }
+  out.innerHTML = `<div class="q-res"><span class="q-k">保本日营业额</span><span class="q-v">${fmtMoney(r.dayBE)}</span></div>`
+    + `<div class="q-res"><span class="q-k">保本日单量</span><span class="q-v">${r.orders}<small> 单 / 天</small></span></div>`
+    + `<p class="q-note">月固定成本 ${fmtMoney(r.fixed)} ÷ 毛利率 ${fmt1(numVal('qMargin'))}% ÷ 30 天；单量 = 保本日营业额 ÷ 客单价。做不到这个数，就是给房东和员工打工。</p>`;
+}
+
+/* ============================================================================
+ * 八、选址评估向导
+ * ========================================================================== */
+function renderCatNote(){
+  const c = CATEGORIES[S.category];
+  const box = el('catNote'); if(!box) return;
+  box.innerHTML = `<b>${c.name}</b>：${c.fitNote} <span class="muted">｜提醒：</span>${c.pit}`;
+}
+function renderDistHint(){
+  const d = DISTRICTS[S.district];
+  const box = el('distHint'); if(!box) return;
+  box.innerHTML = `<b>${d.icon} ${d.name}</b>：${d.trait}。<span class="muted">提醒：</span>${d.rentAdvice}。`;
+}
+function renderPosHint(){
+  const p = POSITIONS[S.position];
+  const box = el('posHint'); if(!box) return;
+  box.innerHTML = `${p.note}（有效客流系数 ${p.factor}）`;
+}
+function renderOptions(){
+  const cg = el('catGrid'), cr = el('cityRow'), dg = el('distGrid'), fp = el('fPosition');
+  if(!cg) return;
+  cg.innerHTML = Object.keys(CATEGORIES).map(k => {
+    const c = CATEGORIES[k], on = S.category === k;
+    return `<button type="button" class="opt${on ? ' on' : ''}" data-cat="${k}" aria-pressed="${on}"><svg class="ic on-check"><use href="#i-check"/></svg><span class="oi" aria-hidden="true">${c.icon}</span><span class="on-n">${c.name}</span><span class="ot">${c.tagline}</span></button>`;
+  }).join('');
+  cr.innerHTML = CITY_ORDER.map(k => `<button type="button" class="chip${S.city === k ? ' on' : ''}" data-city="${k}" aria-pressed="${S.city === k}">${CITIES[k].name}</button>`).join('');
+  dg.innerHTML = Object.keys(DISTRICTS).map(k => {
+    const d = DISTRICTS[k], on = S.district === k;
+    return `<button type="button" class="opt${on ? ' on' : ''}" data-dist="${k}" aria-pressed="${on}"><svg class="ic on-check"><use href="#i-check"/></svg><span class="oi" aria-hidden="true">${d.icon}</span><span class="on-n">${d.name}</span><span class="ot">进店率按 ${fmt1(d.capture * 100)}% 估</span></button>`;
+  }).join('');
+  fp.innerHTML = POSITION_ORDER.map(k => `<option value="${k}">${POSITIONS[k].name}</option>`).join('');
+  fp.value = S.position;
+  renderCatNote(); renderDistHint(); renderPosHint();
+  renderChecklist();
+}
+function selectCategory(k){
+  if(!CATEGORIES[k]) return;
+  S.category = k;
+  $$('#catGrid .opt').forEach(b => { const on = b.dataset.cat === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  renderCatNote();
+  applyDefaults();
+}
+function selectCity(k){
+  if(!CITIES[k]) return;
+  S.city = k;
+  $$('#cityRow .chip').forEach(b => { const on = b.dataset.city === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  applyDefaults();
+}
+function selectDistrict(k){
+  if(!DISTRICTS[k]) return;
+  S.district = k;
+  $$('#distGrid .opt').forEach(b => { const on = b.dataset.dist === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  renderDistHint();
+}
+function selectPosition(k){
+  if(!POSITIONS[k]) return;
+  S.position = k;
+  renderPosHint();
+}
+/* 按业态 × 城市等级填入经验默认值；只覆盖“还是默认值/空着”的字段，不吞用户手动改过的数 */
+function applyDefaults(){
+  const c = CATEGORIES[S.category], t = CITIES[S.city].mult;
+  const rd = (n, step) => Math.round(n * t / step) * step;
+  const defs = {
+    fPrice: Math.max(1, Math.round(c.ticket * t)),
+    fMargin: c.margin,
+    fArea: c.area,
+    fWidth: c.width,
+    fLabor: rd(c.labor, 100),
+    fUtility: rd(c.utility, 100),
+    fFitout: rd(c.fitout, 1000),
+    fOwnerSalary: rd(6000, 100)
+  };
+  Object.keys(defs).forEach(id => {
+    const input = el(id); if(!input) return;
+    if(input.value === '' || input.value === S.prefilled[id]){
+      input.value = defs[id];
+      S.prefilled[id] = String(defs[id]);
+    }
+  });
+  clearErrors();
+  updateMoneyPreview();
+}
+function clearErrors(){ $$('#wizard .field.invalid').forEach(f => f.classList.remove('invalid')); }
+function updateMoneyPreview(){
+  const box = el('moneyPreview'); if(!box) return;
+  const rent = numVal('fRent'), property = numVal('fProperty'), labor = numVal('fLabor'), utility = numVal('fUtility'), other = numVal('fOther');
+  const includeOwner = el('fIncludeOwner') && el('fIncludeOwner').checked;
+  const owner = includeOwner ? numVal('fOwnerSalary') : 0;
+  const price = numVal('fPrice'), margin = numVal('fMargin');
+  const fixed = rent + property + labor + utility + other + owner;
+  const dayBE = margin > 0 ? fixed / (clamp(margin, 0, 100) / 100) / 30 : 0;
+  const orders = price > 0 && dayBE > 0 ? Math.ceil(dayBE / price) : 0;
+  box.innerHTML = `<div class="mp-main"><span>保本日营业额</span><b>${margin > 0 ? fmtMoney(dayBE) : '—'}</b></div>`
+    + `<div class="mp-side"><span>保本日单量 <b>${orders ? orders + ' 单' : '—'}</b></span><span>月固定成本 <b>${fmtMoney(fixed)}</b></span><span>日固定成本 <b>${fmtMoney(fixed / 30)}</b></span></div>`;
+  renderRiskPreview();
+}
+function renderRiskPreview(){
+  const box = el('riskPreview'); if(!box) return;
+  const miss = CHECKLIST.filter(c => !S.checks[c.id]);
+  const fatal = miss.filter(c => c.level === 'fatal');
+  const imp = miss.filter(c => c.level === 'important');
+  const minor = miss.filter(c => c.level === 'minor');
+  const points = Math.min(30, fatal.length * 5 + imp.length * 3 + minor.length * 1);
+  const ok = CHECKLIST.length - miss.length;
+  box.classList.toggle('hot', fatal.length >= 2);
+  box.innerHTML = `<span>已核实 <b>${ok} / ${CHECKLIST.length}</b></span><span>当前风险扣分 <b>-${points}</b> 分</span>`
+    + (fatal.length ? `<span>还有 <b>${fatal.length}</b> 条致命项没核实${fatal.length >= 2 ? '（≥2 条总分封顶 64，≥4 条封顶 45）' : ''}</span>` : '<span>致命项已全部核实 ✓</span>');
+}
+function renderChecklist(){
+  const box = el('checklist'); if(!box) return;
+  const groups = [['fatal', '致命项 · 一条不过就别签'], ['important', '重要项 · 决定你活得久不久'], ['minor', '提醒项 · 细节也能咬人']];
+  box.innerHTML = groups.map(([lvl, title]) => {
+    const items = CHECKLIST.filter(c => c.level === lvl).map(c => {
+      const on = !!S.checks[c.id];
+      return `<label class="check-item${on ? ' ok' : ''}"><input type="checkbox" data-check="${c.id}" ${on ? 'checked' : ''}><span class="check-box"><svg class="ic"><use href="#i-check"/></svg></span><span class="check-txt"><b><span class="lvl ${lvl}">${LEVEL_NAME[lvl]}</span>${c.title}</b><span>${c.why}</span></span></label>`;
+    }).join('');
+    return `<div class="grp-title ${lvl}"><i></i>${title}</div>${items}`;
+  }).join('');
+  renderRiskPreview();
+}
+
+const STEP_BTN_TEXT = ['下一步：铺子在哪', '下一步：钱的账', '下一步：避坑核实', '生成诊断报告'];
+function showStep(n){
+  S.step = clamp(n, 1, 4);
+  S.maxStep = Math.max(S.maxStep || 1, S.step);
+  $$('#stepper .step').forEach(b => {
+    const s = Number(b.dataset.step);
+    b.classList.toggle('on', s === S.step);
+    b.classList.toggle('done', s !== S.step && s <= S.maxStep);
+    b.setAttribute('aria-selected', s === S.step ? 'true' : 'false');
+  });
+  $$('#wizard .step-pane').forEach(p => p.classList.toggle('on', Number(p.dataset.pane) === S.step));
+  el('wizStepLabel').textContent = '第 ' + S.step + ' 步 / 共 4 步';
+  el('btnPrev').disabled = S.step === 1;
+  el('btnNext').innerHTML = STEP_BTN_TEXT[S.step - 1] + (S.step < 4 ? ' <svg class="ic"><use href="#i-arrow"/></svg>' : ' <svg class="ic"><use href="#i-bolt"/></svg>');
+  if(S.step === 3) updateMoneyPreview();
+  if(S.step === 4) renderRiskPreview();
+}
+function scrollWizardTop(){
+  const w = el('wizard'); if(!w) return;
+  const off = (window.matchMedia && window.matchMedia('(max-width:980px)').matches) ? 64 : 12;
+  const y = w.getBoundingClientRect().top + (window.pageYOffset || 0) - off;
+  window.scrollTo({ top: Math.max(0, y), behavior: reducedMotion() ? 'auto' : 'smooth' });
+}
+function setErr(id, msg){
+  const input = el(id); if(!input) return;
+  const field = input.closest('.field'); if(!field) return;
+  field.classList.add('invalid');
+  let err = field.querySelector('.err');
+  if(!err){ err = document.createElement('div'); err.className = 'err'; field.appendChild(err); }
+  err.textContent = msg;
+}
+function clearErr(id){
+  const input = el(id); if(!input) return;
+  const field = input.closest('.field'); if(field) field.classList.remove('invalid');
+}
+function focusField(id){
+  const input = el(id); if(!input) return;
+  if(input.focus) input.focus();
+  const field = input.closest('.field');
+  if(field && field.scrollIntoView) field.scrollIntoView({ block:'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
+}
+/* 读取并校验一个输入框，返回 { ok, value, raw, msg } */
+function readField(id, opt){
+  const input = el(id);
+  if(!input) return { ok:false, value:0, raw:'', msg:(opt && opt.label || '字段') + '缺失' };
+  const raw = String(input.value === undefined || input.value === null ? '' : input.value).trim();
+  if(raw === ''){
+    if(opt && opt.allowEmpty) return { ok:true, value:0, raw:'' };
+    return { ok:false, value:0, raw:'', msg:(opt && opt.label || '该项') + '不能为空' };
+  }
+  const n = Number(raw);
+  if(!isFinite(n)) return { ok:false, value:0, raw, msg:(opt && opt.label || '该项') + '要填数字' };
+  if(opt && opt.min !== undefined && n < opt.min) return { ok:false, value:n, raw, msg:(opt.label) + (opt.min === 0 ? '不能为负数' : '要大于等于 ' + opt.min) };
+  if(opt && opt.max !== undefined && n > opt.max) return { ok:false, value:n, raw, msg:(opt.label) + '不能超过 ' + opt.max };
+  if(opt && opt.int && Math.floor(n) !== n) return { ok:false, value:n, raw, msg:(opt.label) + '要填整数' };
+  return { ok:true, value:n, raw };
+}
+function applyFlowEstimate(){
+  const a = readField('fw10', { label:'工作日 10 分钟人数', min:0, allowEmpty:true });
+  const b = readField('fe10', { label:'周末 10 分钟人数', min:0, allowEmpty:true });
+  if(!a.ok){ toast(a.msg); return; }
+  if(!b.ok){ toast(b.msg); return; }
+  if(a.raw === '' && b.raw === ''){ toast('先在框里填 10 分钟数到的人数'); return; }
+  if(a.value > 0){ el('fWeekday').value = Math.round(a.value * 60); clearErr('fWeekday'); }
+  if(b.value > 0){ el('fWeekend').value = Math.round(b.value * 60); clearErr('fWeekend'); }
+  toast('已按 ×60 换算成全天估算（按 10 小时有效营业）');
+}
+function validateStep2(){
+  clearErrors();
+  const specs = [
+    { id:'fArea', label:'面积', min:1 },
+    { id:'fWidth', label:'门头宽度', min:0, allowEmpty:true },
+    { id:'fRent', label:'月租金', min:1 },
+    { id:'fProperty', label:'物业费', min:0, allowEmpty:true },
+    { id:'fTransfer', label:'转让费', min:0, allowEmpty:true },
+    { id:'fCompetitors', label:'同类门店数', min:0, int:true, allowEmpty:true },
+    { id:'fWeekday', label:'工作日客流', min:0, allowEmpty:true },
+    { id:'fWeekend', label:'周末客流', min:0, allowEmpty:true }
+  ];
+  let ok = true, first = null;
+  const vals = {};
+  specs.forEach(sp => {
+    const r = readField(sp.id, sp);
+    vals[sp.id] = r.value;
+    if(!r.ok){ ok = false; setErr(sp.id, r.msg); if(!first) first = { id:sp.id, msg:r.msg }; }
+  });
+  if(ok && (vals.fWeekday + vals.fWeekend) <= 0){
+    ok = false;
+    setErr('fWeekday', '工作日和周末客流不能都是 0');
+    first = { id:'fWeekday', msg:'工作日和周末客流不能都是 0' };
+  }
+  if(!ok && first){ toast(first.msg); focusField(first.id); }
+  return ok;
+}
+function validateStep3(){
+  clearErrors();
+  const specs = [
+    { id:'fPrice', label:'客单价', min:0.01 },
+    { id:'fMargin', label:'毛利率', min:0.01, max:100 },
+    { id:'fLabor', label:'月人工', min:0 },
+    { id:'fUtility', label:'月水电燃气', min:0 },
+    { id:'fOther', label:'其他月固定', min:0, allowEmpty:true },
+    { id:'fFitout', label:'装修设备投入', min:0 },
+    { id:'fCushion', label:'流动资金', min:0, allowEmpty:true }
+  ];
+  let ok = true, first = null;
+  specs.forEach(sp => {
+    const r = readField(sp.id, sp);
+    if(!r.ok){ ok = false; setErr(sp.id, r.msg); if(!first) first = { id:sp.id, msg:r.msg }; }
+  });
+  if(el('fIncludeOwner').checked){
+    const r = readField('fOwnerSalary', { label:'老板月工资', min:0 });
+    if(!r.ok){ ok = false; setErr('fOwnerSalary', r.msg); if(!first) first = { id:'fOwnerSalary', msg:r.msg }; }
+  }
+  if(!ok && first){ toast(first.msg); focusField(first.id); }
+  return ok;
+}
+function nextStep(){
+  if(S.step === 1){ showStep(2); scrollWizardTop(); return; }
+  if(S.step === 2){ if(!validateStep2()) return; showStep(3); scrollWizardTop(); return; }
+  if(S.step === 3){ if(!validateStep3()) return; showStep(4); scrollWizardTop(); return; }
+  generateReport();
+}
+function collectInput(){
+  const n = id => numVal(id);
+  return {
+    category: S.category, city: S.city, district: S.district, position: S.position,
+    name: (el('fName').value || '').trim(),
+    area: n('fArea'), width: n('fWidth'), rent: n('fRent'), property: n('fProperty'), transfer: n('fTransfer'),
+    competitors: n('fCompetitors'), weekdayFlow: n('fWeekday'), weekendFlow: n('fWeekend'),
+    price: n('fPrice'), margin: n('fMargin'), labor: n('fLabor'), utility: n('fUtility'), other: n('fOther'),
+    fitout: n('fFitout'), cushion: n('fCushion'), ownerSalary: n('fOwnerSalary'), includeOwner: !!(el('fIncludeOwner') && el('fIncludeOwner').checked),
+    checks: Object.keys(S.checks).filter(id => S.checks[id])
+  };
+}
+function generateReport(){
+  const input = collectInput();
+  const r = computeAssessment(input);
+  S.lastReport = r; S.reportDirty = !!S.savedId;
+  renderReport(r);
+  el('wizard').hidden = true;
+  el('report').hidden = false;
+  go('checkup');
+  window.scrollTo(0, 0);
+}
+function fillWizardFromInput(input){
+  if(!input) return;
+  S.category = CATEGORIES[input.category] ? input.category : S.category;
+  S.city = CITIES[input.city] ? input.city : S.city;
+  S.district = DISTRICTS[input.district] ? input.district : S.district;
+  S.position = POSITIONS[input.position] ? input.position : S.position;
+  S.checks = {}; (input.checks || []).forEach(id => { S.checks[id] = true; });
+  S.prefilled = {};
+  renderOptions();
+  const set = (id, v) => { const e = el(id); if(e) e.value = (v === undefined || v === null) ? '' : v; };
+  set('fName', input.name); set('fArea', input.area); set('fWidth', input.width); set('fRent', input.rent); set('fProperty', input.property);
+  set('fTransfer', input.transfer); set('fCompetitors', input.competitors); set('fWeekday', input.weekdayFlow); set('fWeekend', input.weekendFlow);
+  set('fPrice', input.price); set('fMargin', input.margin); set('fLabor', input.labor); set('fUtility', input.utility); set('fOther', input.other);
+  set('fFitout', input.fitout); set('fCushion', input.cushion); set('fOwnerSalary', input.ownerSalary);
+  const ow = el('fIncludeOwner'); if(ow) ow.checked = !!input.includeOwner;
+  const ob = el('ownerBox'); if(ob) ob.classList.toggle('ok', !!input.includeOwner);
+  clearErrors();
+  updateMoneyPreview();
+}
+function prefillCheckup(cat, dist){
+  S.maxStep = 1; S.savedId = null; S.reportDirty = false;
+  if(cat && CATEGORIES[cat]) S.category = cat;
+  if(dist && DISTRICTS[dist]) S.district = dist;
+  renderOptions();
+  applyDefaults();
+  el('report').hidden = true;
+  el('wizard').hidden = false;
+  go('checkup');
+  showStep(2);
+  window.scrollTo(0, 0);
+  toast('已带入：' + CATEGORIES[S.category].name + ' × ' + DISTRICTS[S.district].name + '，接着填租金和客流');
+}
+function editFromReport(){
+  el('report').hidden = true;
+  el('wizard').hidden = false;
+  showStep(2);
+  window.scrollTo(0, 0);
+}
+function resetWizard(){
+  S.savedId = null; S.reportDirty = false; S.maxStep = 1;
+  el('report').hidden = true;
+  el('wizard').hidden = false;
+  showStep(1);
+  window.scrollTo(0, 0);
+}
+function printReport(){ window.print(); }
+
+/* ============================================================================
+ * 九、诊断报告渲染
+ * ========================================================================== */
+function barColor(score){
+  if(score >= 80) return '#1E8E5E';
+  if(score >= 65) return '#3B7EA8';
+  if(score >= 50) return '#C9971F';
+  return '#C2473B';
+}
+/* 报告文字摘要：纯函数，方便复制发微信、也方便单测 */
+function stripTags(html){
+  return String(html === null || html === undefined ? '' : html).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+}
+function reportSummary(r){
+  if(!r) return '';
+  const i = r.input, g = GRADES[r.gradeKey];
+  const name = (i.name || '').trim() || (CATEGORIES[i.category].name + ' · ' + DISTRICTS[i.district].name + ' · 未命名铺子');
+  const lines = [];
+  lines.push('【开铺参谋】选址诊断：' + name);
+  lines.push(CATEGORIES[i.category].name + ' · ' + DISTRICTS[i.district].name + ' · ' + CITIES[i.city].name + ' · ' + POSITIONS[i.position].name);
+  lines.push('开铺指数 ' + r.scores.total + ' 分（' + g.label + '）');
+  lines.push('保本日营业额 ' + fmtMoney(r.breakevenDay) + '（约 ' + (r.breakevenOrders === Infinity ? '—' : r.breakevenOrders + ' 单') + '）｜预估月净利 ' + signedMoney(r.estMonthProfit) + '｜回本 ' + (r.paybackMonths === Infinity ? '回不了本' : fmt1(r.paybackMonths) + ' 个月'));
+  lines.push('租金占比 ' + fmt1(r.rentRatio * 100) + '%｜未核实 ' + r.penalty.missingCount + ' / ' + CHECKLIST.length + ' 项');
+  const adv = buildAdvice(r).slice(0, 3);
+  if(adv.length){
+    lines.push('先做这几件事：');
+    adv.forEach((a, idx) => lines.push((idx + 1) + '. [' + a.tag + '] ' + stripTags(a.text)));
+  }
+  lines.push('（基于填写数据与公开经验规则的估算，不是收益承诺；签约前请核实产权、证照、合同并实测客流。）');
+  return lines.join('\n');
+}
+async function copySummary(){
+  if(!S.lastReport){ toast('请先生成一份诊断报告'); return; }
+  const text = reportSummary(S.lastReport);
+  let ok = false;
+  try {
+    if(navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(text); ok = true; }
+  } catch(e){ ok = false; }
+  if(!ok){
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+      document.body.appendChild(ta); ta.select();
+      ok = document.execCommand('copy');
+      ta.remove();
+    } catch(e){ ok = false; }
+  }
+  toast(ok ? '摘要已复制，可以直接发微信' : '复制失败，请手动选择报告文字复制');
+}
+function syncSaveBtn(){
+  const lbl = el('saveReportLabel'); if(!lbl) return;
+  lbl.textContent = S.savedId ? (S.reportDirty ? '更新这份记录' : '已保存 · 更新报告') : '保存到铺子对比';
+}
+function renderReport(r){
+  const g = GRADES[r.gradeKey];
+  const i = r.input;
+  const cat = CATEGORIES[i.category], dist = DISTRICTS[i.district], pos = POSITIONS[i.position], city = CITIES[i.city];
+  const name = (i.name || '').trim() || (cat.name + ' · ' + dist.name + ' · 未命名铺子');
+  const vd = buildVerdict(r);
+  const roast = buildRoast(r).map(p => '<p>' + p + '</p>').join('');
+  const advice = buildAdvice(r);
+  const ringR = 62, C = 2 * Math.PI * ringR;
+  const ringOff = C * (1 - clamp(r.scores.total, 0, 100) / 100);
+  const profitTone = r.estMonthProfit >= 0 ? 'tone-green' : 'tone-red';
+
+  const dims = [
+    { name:'客流支撑', w:'25%', score:r.scores.flow, note:`预估日营业额是保本线的 <b>${r.cover === Infinity ? '—' : fmt2(r.cover)} 倍</b>（≥1.5 倍算稳，1.0 倍是生死线）` },
+    { name:'租金压力', w:'20%', score:r.scores.rent, note:`租金占预估月营业额 <b>${fmt1(r.rentRatio * 100)}%</b>（≤15% 健康，≥20% 红线）` },
+    { name:'竞争环境', w:'15%', score:r.scores.comp, note:`500 米内 <b>${i.competitors} 家</b>同类；越少越好，但 0 家要先验证是不是没需求` },
+    { name:'业态适配', w:'20%', score:r.scores.fit, note:`${dist.name} × ${cat.name} 经验适配分（见「开店指南」适配表）` },
+    { name:'投入与成本', w:'20%', score:r.scores.cost, note:`人工占比 ${fmt1(r.laborRatio * 100)}% · 回本 ${r.paybackMonths === Infinity ? '∞' : fmt1(r.paybackMonths) + ' 个月'} · 现金垫 ${fmt1(r.cushionMonths)} 个月` }
+  ];
+  const dimHtml = dims.map(d => `<div class="dim"><div class="dn">${d.name}<small>权重 ${d.w}</small></div><div class="dmid"><div class="bar"><i data-w="${clamp(d.score, 0, 100)}" style="background:${barColor(d.score)}"></i></div><small>${d.note}</small></div><div class="ds" style="color:${barColor(d.score)}">${d.score}</div></div>`).join('');
+
+  const kpis = [
+    { k:'预估月净利', v:signedMoney(r.estMonthProfit), d:'预估月毛利 − 月固定成本', tone:profitTone },
+    { k:'保本日营业额', v:fmtMoney(r.breakevenDay), d:'低于这个数，当月就是亏', tone:'' },
+    { k:'回本周期', v:(r.paybackMonths === Infinity ? '回不了本' : fmt1(r.paybackMonths) + ' 个月'), d:'(转让费 + 装修) ÷ 月净利', tone:(r.paybackMonths === Infinity || r.paybackMonths > 18) ? 'tone-red' : '' }
+  ];
+  const kpiHtml = kpis.map(x => `<div class="kpi"><span class="kk">${x.k}</span><b class="kv ${x.tone}">${x.v}</b><small>${x.d}</small></div>`).join('');
+
+  const tiles = [
+    { k:'月固定成本', v:fmtMoney(r.monthlyFixed), d:'房租+物业+人工+水电+其他' + (i.includeOwner ? '+老板工资' : ''), tone:'' },
+    { k:'保本日单量', v:(r.breakevenOrders === Infinity ? '—' : r.breakevenOrders + ' 单'), d:'按客单 ' + fmtMoney(i.price) + ' 算', tone:'' },
+    { k:'预估日营业额', v:fmtMoney(r.estDailyRev), d:'有效客流 × 进店率 × 客单价', tone:'' },
+    { k:'租金占比', v:fmt1(r.rentRatio * 100) + '%', d:'月租 ÷ 预估月营业额，健康 ≤15%', tone:(r.rentRatio > 0.2 ? 'tone-red' : r.rentRatio > 0.15 ? 'tone-yellow' : 'tone-green') },
+    { k:'现金安全垫', v:fmt1(r.cushionMonths) + ' 个月', d:'流动资金 ÷ 月固定，建议 ≥3', tone:(r.cushionMonths < 3 ? 'tone-red' : 'tone-green') }
+  ];
+  const tileHtml = tiles.map(t => `<div class="tile"><div class="tk">${t.k}</div><div class="tv ${t.tone}">${t.v}</div><div class="td">${t.d}</div></div>`).join('');
+
+  const scen = [['保守（进店率 ×0.7）', r.scenarios.low], ['基准（你填的数）', r.scenarios.base], ['乐观（进店率 ×1.3）', r.scenarios.high]];
+  const scenRows = scen.map(([label, s], idx) => `<tr class="${idx === 1 ? 'hl' : ''}"><td>${label}</td><td class="num">${fmtMoney(s.dayRev)}</td><td class="num">${s.orders} 单</td><td class="num ${s.profit >= 0 ? 'tone-green' : 'tone-red'}">${signedMoney(s.profit)}</td><td class="num">${s.payback === Infinity ? '回不了本' : fmt1(s.payback) + ' 个月'}</td></tr>`).join('');
+
+  const missHtml = r.penalty.missing.length
+    ? ['fatal', 'important', 'minor'].map(lvl => {
+        const arr = r.penalty.missing.filter(c => c.level === lvl);
+        if(!arr.length) return '';
+        return `<div class="grp-title ${lvl}" style="margin-top:14px"><i></i>${LEVEL_NAME[lvl]} · 未核实 ${arr.length} 条</div>`
+          + arr.map(c => `<div class="check-item" style="cursor:default"><span class="check-box"></span><span class="check-txt"><b><span class="lvl ${lvl}">${LEVEL_NAME[lvl]}</span>${escapeHtml(c.title)}</b><span>${escapeHtml(c.why)}</span></span></div>`).join('');
+      }).join('')
+    : '<div class="check-item ok" style="cursor:default"><span class="check-box" style="background:var(--ok);border-color:var(--ok)"><svg class="ic" style="opacity:1;color:#fff"><use href="#i-check"/></svg></span><span class="check-txt"><b>13 项全部核实 ✓</b><span>合同、证照、客流、历史都过了。签字前再对照原件核一遍。</span></span></div>';
+
+  const adviceHtml = advice.map(a => `<li><span class="atag ${a.cls}">${a.tag}</span><p>${a.text}</p></li>`).join('');
+
+  const whatIfItems = [];
+  if(r.whatIf && r.whatIf.rent){
+    const w = r.whatIf.rent;
+    whatIfItems.push(`<div class="whatif-item"><b>把月租从 ${fmtMoney(i.rent)} 谈到 ${fmtMoney(w.target)}</b><span>开铺指数 ${r.scores.total} → <b class="tone-green">${w.score}</b>（${w.delta >= 0 ? '+' : ''}${w.delta}）</span></div>`);
+  }
+  if(r.whatIf && r.whatIf.flow){
+    const w = r.whatIf.flow;
+    whatIfItems.push(`<div class="whatif-item"><b>把进店率做上去 30%（把门头改明白、多试吃、蹲点拉复购）</b><span>开铺指数 ${r.scores.total} → <b class="tone-brand">${w.score}</b>（${w.delta >= 0 ? '+' : ''}${w.delta}）</span></div>`);
+  }
+  if(!whatIfItems.length) whatIfItems.push('<div class="whatif-item"><b>租金已在健康线内，进店率提升空间也有限</b><span>接下来拼的是选址之外的功夫：产品、复购和服务。</span></div>');
+
+  const redline = r.penalty.fatalMissing.length
+    ? `<div class="redline"><svg class="ic"><use href="#i-alert"/></svg><div><b>签约红线：还有 ${r.penalty.fatalMissing.length} 条致命项没核实</b><p>${r.penalty.fatalMissing.map(c => escapeHtml(c.title)).join('；')}。这几条没过之前，别交定金、别签字。</p></div></div>`
+    : '';
+
+  const paybackTxt = r.paybackMonths === Infinity ? '∞' : fmt1(r.paybackMonths) + ' 个月';
+
+  const html = `
+  <div class="report-top no-print">
+    <button type="button" class="btn btn-ghost btn-sm" onclick="editFromReport()"><svg class="ic"><use href="#i-back"/></svg> 返回修改数据</button>
+    <div class="report-actions">
+      <button type="button" class="btn btn-ghost btn-sm" id="btnCopySummary" onclick="copySummary()"><svg class="ic"><use href="#i-copy"/></svg> 复制摘要</button>
+      <button type="button" class="btn btn-primary btn-sm" id="btnSaveReport" onclick="saveCurrentReport()"><svg class="ic"><use href="#i-save"/></svg> <span id="saveReportLabel">保存到铺子对比</span></button>
+    </div>
+  </div>
+  <div class="report-sheet card">
+    <div class="rep-tag">选址诊断报告</div>
+    <h2 class="rep-title">${escapeHtml(name)}</h2>
+    <div class="rep-meta"><b>${cat.name}</b> · ${dist.name} · ${city.name} · ${pos.name}　|　面积 ${fmt1(i.area)}㎡${i.width ? ' · 门头 ' + fmt1(i.width) + ' 米' : ''}　|　生成时间 ${dateStr()}</div>
+    <div class="rep-toc no-print" aria-label="报告目录">
+      <button type="button" onclick="jumpTo('rp-verdict')">结论</button>
+      <button type="button" onclick="jumpTo('rp-review')">参谋点评</button>
+      <button type="button" onclick="jumpTo('rp-actions')">行动清单</button>
+      <button type="button" onclick="jumpTo('rp-dims')">分项得分</button>
+      <button type="button" onclick="jumpTo('rp-money')">算账明细</button>
+      <button type="button" onclick="jumpTo('rp-scen')">情景测算</button>
+      <button type="button" onclick="jumpTo('rp-checks')">签约前核实</button>
+      <button type="button" onclick="jumpTo('rp-lever')">翻盘点</button>
+    </div>
+
+    <div class="verdict" id="rp-verdict">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 156 156" aria-hidden="true">
+          <circle class="ring-bg" cx="78" cy="78" r="${ringR}"></circle>
+          <circle class="ring-fg" cx="78" cy="78" r="${ringR}" stroke="${g.color}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}" data-off="${ringOff.toFixed(1)}"></circle>
+        </svg>
+        <div class="ring-center"><b style="color:${g.color}">${r.scores.total}</b><small>开铺指数 / 100</small></div>
+      </div>
+      <div class="v-main">
+        <span class="grade-chip bg-${g.key} tone-${g.key}">${g.label}</span>
+        <h2>${vd.line}</h2>
+        <div class="v-pills">
+          <span class="pill">未核实 <b style="margin-left:4px">${r.penalty.missingCount} / ${CHECKLIST.length} 项</b></span>
+          <span class="pill">现金安全垫 <b style="margin-left:4px">${fmt1(r.cushionMonths)} 个月</b></span>
+        </div>
+        <div class="kpis">${kpiHtml}</div>
+      </div>
+    </div>
+    ${redline}
+
+    <div class="rblock" id="rp-review">
+      <div class="roast">
+        <div class="roast-head"><svg class="ic"><use href="#i-bolt"/></svg>参谋点评</div>
+        ${roast}
+      </div>
+    </div>
+
+    <div class="rblock" id="rp-actions">
+      <div class="block-title">行动清单 <small>按顺序做，别跳步</small></div>
+      <ul class="advice">${adviceHtml}</ul>
+    </div>
+
+    <div class="rblock" id="rp-dims">
+      <div class="block-title">分项得分 <small>看清是哪一项拖了后腿</small></div>
+      <div class="dims">${dimHtml}</div>
+    </div>
+
+    <div class="rblock" id="rp-money">
+      <div class="block-title">其它算账指标 <small>保本单量、租金占比、现金安全垫</small></div>
+      <div class="tiles">${tileHtml}</div>
+    </div>
+
+    <div class="rblock" id="rp-scen">
+      <div class="block-title">情景测算 <small>进店率波动 ±30% 时，这店长什么样</small></div>
+      <div class="scroll-hint">← 左右滑动看「日单量 / 月净利 / 回本」 →</div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>情景</th><th class="num">日营业额</th><th class="num">日单量</th><th class="num">月净利</th><th class="num">回本</th></tr></thead>
+        <tbody>${scenRows}</tbody>
+      </table></div>
+    </div>
+
+    <div class="rblock" id="rp-checks">
+      <div class="block-title">签约前核实 <small>没勾的项 = 还没核实；红黄绿不是装饰</small></div>
+      ${missHtml}
+    </div>
+
+    <div class="rblock" id="rp-lever">
+      <div class="block-title">翻盘点 <small>哪个数动一动，分数能拉回来</small></div>
+      <div class="whatif">${whatIfItems.join('')}</div>
+    </div>
+
+    <div class="rblock" id="rp-method">
+      <div class="block-title">口径与假设 <small>数字怎么来的，摊开给你看</small></div>
+      <details class="acc" style="margin-top:0">
+      <summary>展开：公式、假设与计分规则（可复核）</summary>
+      <div class="acc-body">
+        <div class="acc-list">
+          <div class="arow"><span class="ak">加权日均客流</span><span class="av">工作日 ${fmtInt(i.weekdayFlow)} × 5/7 + 周末 ${fmtInt(i.weekendFlow)} × 2/7 = <b>${fmtInt(r.weightedFlow)} 人/天</b>；再乘位置系数 ${r.positionFactor}，得有效客流 <b>${fmtInt(r.adjustedFlow)} 人/天</b>。</span></div>
+          <div class="arow"><span class="ak">经验进店率</span><span class="av">${dist.name}按 <b>${fmt1(r.capturePct)}%</b> 估（经验假设，不是行业标准）。预估进店 <b>${fmt1(r.estDailyOrders)} 单/天</b> = 有效客流 × 进店率。</span></div>
+          <div class="arow"><span class="ak">预估日营业额</span><span class="av">进店单数 × 客单价 ${fmtMoney(i.price)} = <b>${fmtMoney(r.estDailyRev)}</b>；月营业额 ${fmtMoney(r.estMonthRev)}。</span></div>
+          <div class="arow"><span class="ak">月固定成本</span><span class="av">${r.fixedDetail} = <b>${fmtMoney(r.monthlyFixed)}</b>；日固定成本 ${fmtMoney(r.dailyFixed)}。</span></div>
+          <div class="arow"><span class="ak">保本线</span><span class="av">月固定成本 ÷ 毛利率 ${fmt1(i.margin)}% ÷ 30 天 = <b>${fmtMoney(r.breakevenDay)}/天</b>；按客单价折合 ${r.breakevenOrders === Infinity ? '—' : r.breakevenOrders + ' 单/天'}。</span></div>
+          <div class="arow"><span class="ak">回本周期</span><span class="av">(转让费 ${fmtMoney(i.transfer)} + 装修设备 ${fmtMoney(i.fitout)}) ÷ 预估月净利 ${signedMoney(r.estMonthProfit)} = <b>${paybackTxt}</b>。</span></div>
+          <div class="arow"><span class="ak">现金安全垫</span><span class="av">流动资金 ${fmtMoney(i.cushion)} ÷ 月固定成本 = <b>${fmt1(r.cushionMonths)} 个月</b>（建议 ≥3 个月）。</span></div>
+          <div class="arow"><span class="ak">计分规则</span><span class="av">总分 = 客流 25% + 租金 20% + 竞争 15% + 适配 20% + 投入与成本 20% − 风险扣分。各维度用分段锚点线性打分（0–100）。</span></div>
+          <div class="arow"><span class="ak">风险扣分</span><span class="av">未核实：致命项每条 −5、重要项每条 −3、提醒项每条 −1，最多扣 30 分。致命项未核实 ≥2 条：总分封顶 64（橙灯）；≥4 条：封顶 45（红灯）。</span></div>
+          <div class="arow"><span class="ak">一票否决</span><span class="av">预估月净利 ≤ 0：总分封顶 45，直接红灯。账算不过来，其他都是空话。</span></div>
+          <div class="arow"><span class="ak">等级划分</span><span class="av">≥80 绿灯 · 65–79 黄灯 · 50–64 橙灯 · &lt;50 红灯；预估月亏直接红灯。</span></div>
+        </div>
+      </div>
+      </details>
+    </div>
+
+    <div class="boundary"><b>边界声明：</b>本报告是你填写的数据 + 一套公开的经验规则算出来的估算，不是行业标准，也不是收益承诺。进店率、位置系数、权重、阈值均为经验假设；成本未含折旧、税费、平台抽佣、资金利息，也没有算外卖增量。签约前请以产权证明、合同原件、实测客流和真实流水为准。</div>
+
+    <div class="report-foot no-print">
+      <button type="button" class="btn btn-primary" onclick="saveAndCompare()"><svg class="ic"><use href="#i-bars"/></svg> 保存并去对比</button>
+      <button type="button" class="btn btn-ghost" onclick="printReport()"><svg class="ic"><use href="#i-print"/></svg> 打印 / 存 PDF</button>
+      <button type="button" class="btn btn-ghost" onclick="resetWizard()"><svg class="ic"><use href="#i-refresh"/></svg> 重新评估</button>
+    </div>
+  </div>`;
+
+  const box = el('report');
+  box.innerHTML = html;
+  syncSaveBtn();
+  animateReport();
+}
+function animateReport(){
+  requestAnimationFrame(() => {
+    $$('#report .ring-fg').forEach(c => { c.style.strokeDashoffset = c.getAttribute('data-off') || '0'; });
+    $$('#report .bar i').forEach(b => { b.style.width = (b.getAttribute('data-w') || 0) + '%'; });
+  });
+}
+function saveCurrentReport(){
+  if(!S.lastReport) return false;
+  const input = S.lastReport.input;
+  const name = (input.name || '').trim() || (CATEGORIES[input.category].name + ' · ' + DISTRICTS[input.district].name + ' · 未命名铺子');
+  const shops = readShops();
+  const id = S.savedId || ('s' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+  const prev = shops.find(s => s.id === id);
+  const rec = { id, name, createdAt: prev ? prev.createdAt : new Date().toISOString(), input };
+  const idx = shops.findIndex(s => s.id === id);
+  if(idx >= 0) shops[idx] = rec; else shops.push(rec);
+  if(!writeShops(shops)){ toast('保存失败：浏览器存储不可用或已满'); return false; }
+  S.savedId = id; S.reportDirty = false;
+  syncSaveBtn();
+  updateBadge();
+  renderHomeStats();
+  toast(prev ? '已更新「' + name + '」的评估记录' : '已保存到「铺子对比」');
+  return true;
+}
+function saveAndCompare(){
+  if(saveCurrentReport()) go('compare');
+}
+
+/* ============================================================================
+ * 十、算账问答（对话）
+ * ========================================================================== */
+const CHAT_SUGGESTIONS = [
+  '一天卖 1500，房租 8000 一个月，毛利 55%，人工 9000，水电 2000，能赚钱吗？',
+  '学校门口开奶茶店怎么样？',
+  '转让费 8 万的旺铺能接吗？',
+  '预算 15 万，能开什么店？',
+  '房租占营业额多少才合理？',
+  '第一次开店，合同要注意什么？'
+];
+let chatBusy = false;
+function scrollChat(){
+  const log = el('chatLog'); if(!log) return;
+  log.scrollTop = log.scrollHeight;
+}
+function renderChat(){
+  const log = el('chatLog'); if(!log) return;
+  log.innerHTML = S.chat.map(m => {
+    if(m.who === 'me') return `<div class="msg me"><div class="bubble">${m.html}</div></div>`;
+    return `<div class="msg"><svg class="ava" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-logo"/></svg><div class="bubble">${m.html}</div></div>`;
+  }).join('');
+  scrollChat();
+}
+function pushChat(who, html){ S.chat.push({ who, html }); renderChat(); }
+function initChat(){
+  S.chat = [];
+  pushChat('yg', '<p>我是<b>开铺参谋</b>。开店这件事，先别急着交定金，把数报上来：</p><p>· <b>算账</b>：“一天卖 1500，房租 8000 一个月，毛利 55%，人工 9000，水电 2000，能赚钱吗？”<br>· <b>问选址</b>：“学校门口开奶茶店怎么样？”<br>· <b>问避坑</b>：“转让费 8 万的旺铺能接吗？”</p><p>说话直接，算账不绕弯子。</p>');
+  const chips = el('chatChips');
+  if(chips) chips.innerHTML = CHAT_SUGGESTIONS.map((q, i) => `<button type="button" data-q="${i}">${escapeHtml(q)}</button>`).join('');
+}
+async function sendChat(text){
+  const input = el('chatInput');
+  const raw = String(text === undefined ? (input ? input.value : '') : text).trim();
+  if(!raw || chatBusy) return;
+  chatBusy = true;
+  const sendBtn = el('chatSend'); if(sendBtn) sendBtn.disabled = true;
+  pushChat('me', escapeHtml(raw).replace(/\n/g, '<br>'));
+  if(input) input.value = '';
+  const log = el('chatLog');
+  const t = document.createElement('div');
+  t.className = 'msg'; t.id = 'typingBubble';
+  t.innerHTML = '<svg class="ava" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-logo"/></svg><div class="bubble"><span class="typing" aria-label="正在计算"><i></i><i></i><i></i></span></div>';
+  if(log){ log.appendChild(t); scrollChat(); }
+  let res = null;
+  try { res = answerChat(raw); }
+  catch(e){ res = { kind:'fallback', html:'<p>刚才算岔了，换个说法再试一次？</p>' }; }
+  if(res && res.needsLlm && S.llm.endpoint && S.llm.model){
+    try {
+      const out = await llmChat([
+        { role:'system', content:'你是「开铺参谋」，一个务实的餐饮开店顾问 AI。说话直白、不绕弯子但给真建议，称呼对方“老板”，中文回答，150 字以内。不要编造精确的收益数字；涉及算账时让用户按格式报数。不冒充任何真实人物，不做投资承诺。' },
+        { role:'user', content: raw }
+      ], false);
+      if(out && out.trim()) res = { kind:'llm', html: textToHtml(out.trim()) };
+    } catch(e){
+      res = { kind:'fallback', html: res.html + '<p style="font-size:12px;color:var(--mute)">（大模型没接上，以上是本地规则引擎的回答。）</p>' };
+    }
+  }
+  await sleep(reducedMotion() ? 0 : 320);
+  const tb = el('typingBubble'); if(tb) tb.remove();
+  pushChat('yg', res.html);
+  chatBusy = false;
+  if(sendBtn) sendBtn.disabled = false;
+  if(input && S.view === 'chat') input.focus();
+}
+function textToHtml(txt){
+  return String(txt).split(/\n{2,}/).map(p => '<p>' + escapeHtml(p.trim()).replace(/\n/g, '<br>') + '</p>').join('');
+}
+function loadLlm(){
+  try { Object.assign(S.llm, JSON.parse(localStorage.getItem(LS_LLM) || '{}')); } catch(e){}
+  if(el('llmEndpoint')) el('llmEndpoint').value = S.llm.endpoint || '';
+  if(el('llmKey')) el('llmKey').value = S.llm.key || '';
+  if(el('llmModel')) el('llmModel').value = S.llm.model || '';
+}
+async function saveLlm(){
+  S.llm.endpoint = (el('llmEndpoint').value || '').trim();
+  S.llm.key = (el('llmKey').value || '').trim();
+  S.llm.model = (el('llmModel').value || '').trim();
+  try { localStorage.setItem(LS_LLM, JSON.stringify(S.llm)); } catch(e){}
+  if(!S.llm.endpoint || !S.llm.model){ toast('已切换为纯本地规则引擎（离线可用）'); return; }
+  toast('正在测试连通性…');
+  try {
+    const out = await llmChat([{ role:'system', content:'只回复两个字：就绪' }, { role:'user', content:'测试连通性' }], false);
+    toast('大模型已接入：' + String(out || '').slice(0, 16));
+  } catch(e){
+    toast('接入失败：' + e.message + '（已自动回退本地规则引擎）');
+  }
+}
+function clearLlm(){
+  S.llm = { endpoint:'', key:'', model:'' };
+  try { localStorage.removeItem(LS_LLM); } catch(e){}
+  ['llmEndpoint', 'llmKey', 'llmModel'].forEach(id => { if(el(id)) el(id).value = ''; });
+  toast('已清除大模型配置，使用本地规则引擎');
+}
+async function llmChat(messages, jsonMode){
+  const res = await fetch(S.llm.endpoint, {
+    method:'POST',
+    headers: Object.assign({ 'Content-Type':'application/json' }, S.llm.key ? { 'Authorization':'Bearer ' + S.llm.key } : {}),
+    body: JSON.stringify(Object.assign({ model:S.llm.model, messages, stream:true }, jsonMode ? { response_format:{ type:'json_object' } } : {}))
+  });
+  if(!res.ok) throw new Error('HTTP ' + res.status);
+  const reader = res.body.getReader(), dec = new TextDecoder();
+  let buf = '', out = '';
+  while(true){
+    const chunk = await reader.read();
+    if(chunk.done) break;
+    buf += dec.decode(chunk.value, { stream:true });
+    const parts = buf.split('\n\n'); buf = parts.pop();
+    for(const p of parts){
+      const line = p.split('\n').find(l => l.trim().indexOf('data:') === 0);
+      if(!line) continue;
+      const d = line.trim().slice(5).trim();
+      if(d === '[DONE]') continue;
+      try { const j = JSON.parse(d); const c = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content; if(c) out += c; } catch(e){}
+    }
+  }
+  if(!out) throw new Error('模型无返回');
+  return out;
+}
+
+/* ============================================================================
+ * 十一、铺子对比
+ * ========================================================================== */
+function renderCompare(){
+  const box = el('compareBody'); if(!box) return;
+  const shops = readShops();
+  if(!shops.length){
+    box.innerHTML = `<div class="card empty-state">
+      <div class="ee"><svg class="ic"><use href="#i-bars"/></svg></div>
+      <h3>还没有存过铺子</h3>
+      <p>去「选址评估」把看中的铺子填一遍，生成的诊断报告可以保存到这里。也可以先载入两组示例，看看对比长什么样。</p>
+      <div class="ea">
+        <a class="btn btn-primary" href="#/checkup">去评估第一个铺子 <svg class="ic"><use href="#i-arrow"/></svg></a>
+        <button class="btn btn-ghost" type="button" onclick="loadDemoShops(true)">载入示例铺子</button>
+      </div>
+    </div>`;
+    return;
+  }
+  const list = shops.map(s => ({ s, r:computeAssessment(s.input, true) })).sort((a, b) => b.r.scores.total - a.r.scores.total);
+  const best = list[0], second = list[1], bestG = GRADES[best.r.gradeKey];
+
+  let banner;
+  if(best.r.gradeKey === 'red'){
+    banner = `<div class="winner bad"><b>建议一个都先别选。</b> 目前最高的「${escapeHtml(best.s.name)}」也只有 ${best.r.scores.total} 分（${bestG.label}）${best.r.issues.length ? '，主要问题：' + escapeHtml(best.r.issues.slice(0, 3).join('、')) : ''}。回去重新找铺子，或者按报告里的行动清单把硬伤解决掉。</div>`;
+  } else {
+    const gapTxt = second ? `，比第二名「${escapeHtml(second.s.name)}」高 ${best.r.scores.total - second.r.scores.total} 分` : '（目前只有一个候选，多存一个才能横着比）';
+    const why = [];
+    if(best.r.scores.flow >= 75) why.push('客流账最能打');
+    if(best.r.rentRatio <= 0.15) why.push('租金占比在健康线内');
+    if(best.r.penalty.missingCount <= 3) why.push('核实项最齐');
+    banner = `<div class="winner"><b>目前更推荐：「${escapeHtml(best.s.name)}」</b>—— ${best.r.scores.total} 分 · ${bestG.label}${gapTxt}${why.length ? '。它的优势：' + why.join('、') + '。' : '。'}但推荐归推荐，行动清单里没核实的项，一条都别省。</div>`;
+  }
+
+  const rows = [
+    { label:'开铺指数', get:x => x.r.scores.total, disp:x => `<b>${x.r.scores.total}</b> 分`, dir:'max' },
+    { label:'灯号', get:x => null, disp:x => `<span class="tone-${x.r.gradeKey}">${GRADES[x.r.gradeKey].label}</span>`, dir:null },
+    { label:'月租金', get:x => x.r.input.rent, disp:x => fmtMoney(x.r.input.rent), dir:'min' },
+    { label:'保本日营业额', get:x => x.r.breakevenDay, disp:x => fmtMoney(x.r.breakevenDay), dir:'min' },
+    { label:'预估日营业额', get:x => x.r.estDailyRev, disp:x => fmtMoney(x.r.estDailyRev), dir:'max' },
+    { label:'预估月净利', get:x => x.r.estMonthProfit, disp:x => `<span class="${x.r.estMonthProfit >= 0 ? 'tone-green' : 'tone-red'}">${signedMoney(x.r.estMonthProfit)}</span>`, dir:'max' },
+    { label:'回本月数', get:x => x.r.paybackMonths === Infinity ? null : x.r.paybackMonths, disp:x => x.r.paybackMonths === Infinity ? '回不了本' : fmt1(x.r.paybackMonths) + ' 个月', dir:'min' },
+    { label:'租金占比', get:x => isFinite(x.r.rentRatio) ? x.r.rentRatio : null, disp:x => isFinite(x.r.rentRatio) ? fmt1(x.r.rentRatio * 100) + '%' : '—', dir:'min' },
+    { label:'未核实风险项', get:x => x.r.penalty.missingCount, disp:x => x.r.penalty.missingCount + ' / ' + CHECKLIST.length + ' 项', dir:'min' }
+  ];
+  const head = `<tr><th scope="col">指标</th>${list.map(x => `<th scope="col"><b>${escapeHtml(x.s.name)}</b><small>${CATEGORIES[x.r.input.category].name} · ${DISTRICTS[x.r.input.district].name} · ${dateShort(x.s.createdAt) || '—'}</small></th>`).join('')}</tr>`;
+  const body = rows.map(row => {
+    let bestVal = null;
+    if(row.dir && list.length > 1){
+      const vals = list.map(row.get).filter(v => v !== null && v !== undefined && isFinite(v));
+      if(vals.length > 1) bestVal = row.dir === 'max' ? Math.max.apply(null, vals) : Math.min.apply(null, vals);
+    }
+    const cells = list.map(x => {
+      const v = row.get(x);
+      const isBest = bestVal !== null && v === bestVal;
+      return `<td class="num${isBest ? ' best' : ''}">${row.disp(x)}${isBest ? ' ★' : ''}</td>`;
+    }).join('');
+    return `<tr><td>${row.label}</td>${cells}</tr>`;
+  }).join('');
+
+  const cards = list.map(x => {
+    const s = x.s, r = x.r, g = GRADES[r.gradeKey];
+    const created = s.createdAt ? dateStr(new Date(s.createdAt)) : '—';
+    return `<div class="shop-card">
+      <div class="st">
+        <div><h3>${escapeHtml(s.name)}</h3><div class="st-meta">${CATEGORIES[r.input.category].name} · ${DISTRICTS[r.input.district].name} · ${CITIES[r.input.city].name}</div><div class="date">${created}</div></div>
+        <div class="score-badge bg-${g.key} tone-${g.key}">${r.scores.total}<small>${g.label.split(' · ')[0]}</small></div>
+      </div>
+      <div class="mini-metrics">
+        <div><span>月租金</span><b>${fmtMoney(r.input.rent)}</b></div>
+        <div><span>保本/天</span><b>${fmtMoney(r.breakevenDay)}</b></div>
+        <div><span>预估月净利</span><b class="${r.estMonthProfit >= 0 ? 'tone-green' : 'tone-red'}">${signedMoney(r.estMonthProfit)}</b></div>
+        <div><span>回本</span><b>${r.paybackMonths === Infinity ? '无期' : fmt1(r.paybackMonths) + ' 个月'}</b></div>
+      </div>
+      <div class="sa">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="openShopReport('${escapeHtml(s.id)}')">看完整报告</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="deleteShop('${escapeHtml(s.id)}')">删除</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  box.innerHTML = banner
+    + `<div class="block-title tight">逐项对比 <small>★ 表示这一行更优</small></div>`
+    + `<div class="scroll-hint">← 左右滑动看全部对比项 →</div><div class="tbl-wrap"><table class="tbl cmp-table"><thead>${head}</thead><tbody>${body}</tbody></table></div>`
+    + `<div class="block-title">各铺子速览 <small>点击可打开完整报告</small></div>`
+    + `<div class="shop-list">${cards}</div>`
+    + '<p class="boundary" style="margin-top:16px">对比口径一致：所有铺子都用同一套 5 维权重 + 风险扣分规则重新计算，★ 表示该行最优。记录只存当前浏览器（localStorage），换设备或清缓存会丢失；要留存请打开报告后打印 / 存 PDF。</p>';
+}
+function openShopReport(id){
+  const shop = readShops().find(s => s.id === id);
+  if(!shop){ toast('没找到这份记录，可能已被删除'); renderCompare(); return; }
+  fillWizardFromInput(shop.input);
+  const r = computeAssessment(shop.input);
+  S.lastReport = r; S.savedId = shop.id; S.reportDirty = false;
+  renderReport(r);
+  el('wizard').hidden = true;
+  el('report').hidden = false;
+  go('checkup');
+  window.scrollTo(0, 0);
+}
+function deleteShop(id){
+  const shops = readShops();
+  const shop = shops.find(s => s.id === id);
+  if(!shop) return;
+  if(!confirm('删除「' + shop.name + '」的评估记录？只删本机浏览器里的这一条。')) return;
+  writeShops(shops.filter(s => s.id !== id));
+  if(S.savedId === id) S.savedId = null;
+  updateBadge(); renderCompare(); renderHomeStats();
+  toast('已删除');
+}
+function clearShops(){
+  const shops = readShops();
+  if(!shops.length){ toast('没有可清空的记录'); return; }
+  if(!confirm('清空全部 ' + shops.length + ' 条铺子记录？只影响本机浏览器，建议先打开报告存 PDF。')) return;
+  writeShops([]);
+  S.savedId = null;
+  updateBadge(); renderCompare(); renderHomeStats();
+  toast('已清空');
+}
+function loadDemoShops(fromBtn){
+  const shops = readShops();
+  let added = 0;
+  DEMO_SHOPS.forEach(d => {
+    if(!shops.some(s => s.id === d.id)){ shops.push({ id:d.id, name:d.name, createdAt:d.createdAt, input:d.input }); added++; }
+  });
+  if(added){ writeShops(shops); updateBadge(); renderHomeStats(); }
+  if(fromBtn){ renderCompare(); toast(added ? '已载入 2 组示例铺子' : '示例铺子已经在里面了'); }
+  return added;
+}
+
+/* ============================================================================
+ * 十二、开店指南
+ * ========================================================================== */
+function renderGuide(){
+  const box = el('matrixTable'); if(!box) return;
+  const cats = Object.keys(CATEGORIES), dists = Object.keys(DISTRICTS);
+  let m = '<thead><tr><th scope="col">业态 \\ 商圈</th>' + dists.map(k => `<th scope="col">${DISTRICTS[k].icon} ${DISTRICTS[k].name}</th>`).join('') + '</tr></thead><tbody>';
+  cats.forEach(ck => {
+    const c = CATEGORIES[ck];
+    m += `<tr><th scope="row">${c.icon} ${c.name}</th>` + dists.map(dk => {
+      const v = c.fit[dk];
+      const cls = v >= 85 ? 's4' : v >= 70 ? 's3' : v >= 55 ? 's2' : 's1';
+      return `<td><button type="button" class="cell ${cls}" data-cat="${ck}" data-dist="${dk}" title="${c.name} × ${DISTRICTS[dk].name}：适配 ${v} 分，点击带入评估" aria-label="${c.name}在${DISTRICTS[dk].name}适配 ${v} 分，点击带入评估">${v}</button></td>`;
+    }).join('') + '</tr>';
+  });
+  box.innerHTML = m + '</tbody>';
+
+  const gr = el('guideRules');
+  if(gr) gr.innerHTML = RULES.map((r, idx) => `<div class="rule"><div class="no">${String(idx + 1).padStart(2, '0')}</div><div><h3>${r.title}</h3><p>${r.body}</p></div></div>`).join('');
+
+  const ct = el('captureTable');
+  if(ct) ct.innerHTML = '<thead><tr><th>商圈</th><th>经验进店率</th><th>客流特点</th><th>一句话提醒</th></tr></thead><tbody>'
+    + Object.keys(DISTRICTS).map(k => { const d = DISTRICTS[k]; return `<tr><td>${d.icon} ${d.name}</td><td><b>${fmt1(d.capture * 100)}%</b></td><td>${d.trait}</td><td>${d.rentAdvice}</td></tr>`; }).join('') + '</tbody>';
+
+  const gd = el('guideDict');
+  if(gd) gd.innerHTML = GLOSSARY.map(g => `<details><summary>${g.term}</summary><p>${g.def}</p></details>`).join('');
+
+  const gq = el('guideQuotes');
+  if(gq) gq.innerHTML = QUOTES.slice(0, 8).map(q => `<div class="quote">${escapeHtml(q)}</div>`).join('');
+}
+
+/* ============================================================================
+ * 十三、事件绑定与启动
+ * ========================================================================== */
+function bindEvents(){
+  window.addEventListener('hashchange', route);
+
+  ['qRent', 'qLabor', 'qUtility', 'qMargin', 'qPrice'].forEach(id => { const e = el(id); if(e) e.addEventListener('input', updateQuick); });
+
+  const cg = el('catGrid'); if(cg) cg.addEventListener('click', e => { const b = e.target.closest('.opt'); if(b && b.dataset.cat) selectCategory(b.dataset.cat); });
+  const cr = el('cityRow'); if(cr) cr.addEventListener('click', e => { const b = e.target.closest('.chip'); if(b && b.dataset.city) selectCity(b.dataset.city); });
+  const dg = el('distGrid'); if(dg) dg.addEventListener('click', e => { const b = e.target.closest('.opt'); if(b && b.dataset.dist) selectDistrict(b.dataset.dist); });
+  const fp = el('fPosition'); if(fp) fp.addEventListener('change', e => selectPosition(e.target.value));
+
+  const st = el('stepper');
+  if(st) st.addEventListener('click', e => {
+    const b = e.target.closest('.step'); if(!b) return;
+    const n = Number(b.dataset.step);
+    if(n === S.step) return;
+    if(n <= S.maxStep) showStep(n);
+    else toast('先把前面几步填完，或者点「下一步」一项项过');
+  });
+  const bp = el('btnPrev'); if(bp) bp.addEventListener('click', () => { if(S.step > 1){ showStep(S.step - 1); scrollWizardTop(); } });
+  const bn = el('btnNext'); if(bn) bn.addEventListener('click', nextStep);
+
+  const io = el('fIncludeOwner');
+  if(io) io.addEventListener('change', e => {
+    const box = el('ownerBox'); if(box) box.classList.toggle('ok', e.target.checked);
+    updateMoneyPreview();
+  });
+  ['fRent', 'fProperty', 'fLabor', 'fUtility', 'fOther', 'fPrice', 'fMargin', 'fOwnerSalary', 'fCushion', 'fFitout', 'fTransfer'].forEach(id => {
+    const e = el(id); if(e) e.addEventListener('input', () => { clearErr(id); updateMoneyPreview(); });
+  });
+  ['fArea', 'fWidth', 'fCompetitors', 'fWeekday', 'fWeekend', 'fName'].forEach(id => {
+    const e = el(id); if(e) e.addEventListener('input', () => clearErr(id));
+  });
+
+  const cl = el('checklist');
+  if(cl) cl.addEventListener('change', e => {
+    const cb = e.target.closest('input[data-check]'); if(!cb) return;
+    const id = cb.getAttribute('data-check');
+    if(cb.checked) S.checks[id] = true; else delete S.checks[id];
+    const item = cb.closest('.check-item'); if(item) item.classList.toggle('ok', cb.checked);
+    renderRiskPreview();
+  });
+
+  const cs = el('chatSend'); if(cs) cs.addEventListener('click', () => sendChat());
+  const ci = el('chatInput');
+  if(ci) ci.addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendChat(); } });
+  const cc = el('chatChips');
+  if(cc) cc.addEventListener('click', e => {
+    const b = e.target.closest('button[data-q]'); if(!b) return;
+    const i = Number(b.dataset.q);
+    if(CHAT_SUGGESTIONS[i]) sendChat(CHAT_SUGGESTIONS[i]);
+  });
+  const bc = el('btnClearChat');
+  if(bc) bc.addEventListener('click', () => { if(chatBusy){ toast('还在回答中，请稍等'); return; } initChat(); toast('对话已清空'); });
+
+  const mt = el('matrixTable');
+  if(mt) mt.addEventListener('click', e => { const b = e.target.closest('.cell'); if(b && b.dataset.cat && b.dataset.dist) prefillCheckup(b.dataset.cat, b.dataset.dist); });
+
+  const bd = el('btnDemoShops'); if(bd) bd.addEventListener('click', () => loadDemoShops(true));
+  const bcl = el('btnClearShops'); if(bcl) bcl.addEventListener('click', clearShops);
+}
+
+function boot(){
+  renderOptions();
+  applyDefaults();
+  renderGuide();
+  initChat();
+  loadLlm();
+  bindEvents();
+  updateBadge();
+  startQuoteRotation();
+  showStep(1);
+  route();
+  /* 演示直达（方便演示与截图）：?demo=report 直接打开示例 A 的报告；?demo=compare 直接看对比；?demo=shops 只载入示例 */
+  try {
+    const demo = new URLSearchParams(location.search).get('demo');
+    if(demo){
+      loadDemoShops();
+      if(demo === 'report'){ openShopReport('demo-1'); }
+      else if(demo === 'compare'){ location.hash = '#/compare'; }
+      else if(demo === 'chat'){ location.hash = '#/chat'; }
+      else if(demo === 'guide'){ location.hash = '#/guide'; }
+    }
+  } catch(e){}
+}
+
+if(typeof document !== 'undefined' && document.getElementById && document.getElementById('view-home')){ boot(); }
+</script>
+</body>
+</html>
